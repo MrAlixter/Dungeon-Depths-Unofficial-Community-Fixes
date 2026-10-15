@@ -4,6 +4,7 @@ These changes are local and are not included in the published Community Fixes #2
 
 - Manual saves now write a complete replacement before updating the slot and keep the previous file as a `.bak` backup, matching F5 protection. Failed writes report an error without announcing success or removing the legacy save.
 - Viewing saved characters for fusion preserves the active character's Junk Chime contents and ability lists. Previewing a character saved on another floor also reads that character's optional inventory correctly.
+- Previewing a Cleric/Rogue crystal fusion assigns Necromancer to the fusion candidate instead of changing the current character's class before confirmation.
 - Searching the shop or Junk Chime inventory by an unidentified potion's displayed name no longer causes an error. Searches also accept spaces as shown in the item list.
 - Ring of the Rabbit correctly converts its 40% healing to HP, stops at maximum health, and no longer causes extreme health values or overflow on repeated dodges.
 - Shop purchases require a positive quantity. Services can no longer run for free or issue a refund through a purchase of zero items.
