@@ -3235,20 +3235,27 @@ Public Class Game
         'writer.Flush()
         'writer.Close()
 
+        Dim legacy = IO.Path.ChangeExtension(a, ".ave")
+        Dim target = If(IO.File.Exists(legacy), legacy, a)
         Try
             IO.Directory.CreateDirectory("saves")
-            SaveFile.save(a)
+            ' The loader prefers .ave; update that file rather than leaving stale data.
+            SaveFile.save(target)
         Catch ex As Exception
             player1.solFlag = False
             ShowQuickSaveNotice("Save failed: the game was not saved", False)
             TextEvent.pushLog("Manual save failed: " & ex.Message)
             Return False
         End Try
-        RememberQuickSaveSlot(a)
+        RememberQuickSaveSlot(target)
         ShowQuickSaveNotice("Saved to slot " & quickSaveSlot.ToString(), True)
         TextEvent.push("Game successfully saved!")
         player1.solFlag = False
-        player1.drawPort()
+        Try
+            player1.drawPort()
+        Catch ex As Exception
+            TextEvent.pushLog("Save portrait refresh failed: " & ex.Message)
+        End Try
         Return True
     End Function
     Sub loadSave(ByVal a As String)
@@ -3434,10 +3441,14 @@ Public Class Game
                 End Try
             Else
                 If save("saves/s" & fileNum & ".avex") Then
-                    imagesWorkerArg = Convert.ToInt32(fileNum)
-                    imagesWorker.RunWorkerAsync()
-
-                    If IO.File.Exists("saves/s" & fileNum & ".ave") Then IO.File.Delete("saves/s" & fileNum & ".ave")
+                    Try
+                        If imagesWorker IsNot Nothing AndAlso Not imagesWorker.IsBusy Then
+                            imagesWorkerArg = Convert.ToInt32(fileNum)
+                            imagesWorker.RunWorkerAsync()
+                        End If
+                    Catch ex As Exception
+                        TextEvent.pushLog("Save preview refresh failed: " & ex.Message)
+                    End Try
                 End If
             End If
             If picStart.Visible Then closesol()
