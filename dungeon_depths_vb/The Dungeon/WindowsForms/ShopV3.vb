@@ -311,6 +311,11 @@ Public Class ShopV3
 
     '| - BUY - |
     Private Sub btnBuy_Click(sender As Object, e As EventArgs) Handles btnBuy.Click
+        ' Services run through onBuy, so an empty purchase must never reach it.
+        If number.Value < 1 Then
+            txtDesc.Text = "Select at least one item to buy."
+            Return
+        End If
         Dim cost As Integer = 0
         Dim item_indexes_to_buy As List(Of Integer) = New List(Of Integer)
         Dim items = boxShop.SelectedItems

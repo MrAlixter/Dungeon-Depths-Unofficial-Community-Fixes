@@ -84,6 +84,7 @@ Partial Class ShopV3
         Me.number.ForeColor = System.Drawing.Color.White
         Me.number.Location = New System.Drawing.Point(410, 365)
         Me.number.Maximum = New Decimal(New Integer() {999999, 0, 0, 0})
+        Me.number.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
         Me.number.Name = "number"
         Me.number.Size = New System.Drawing.Size(68, 26)
         Me.number.TabIndex = 192
