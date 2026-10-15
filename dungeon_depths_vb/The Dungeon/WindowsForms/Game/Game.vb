@@ -91,34 +91,18 @@ Public Class Game
         End If
 
         quickSaveBusy = True
-        Dim temporary As String = Nothing
         Try
             IO.Directory.CreateDirectory("saves")
             Dim stem = IO.Path.Combine("saves", "s" & quickSaveSlot.ToString())
             ' The loader prefers .ave when both extensions exist. Update that file if present.
             Dim target = If(IO.File.Exists(stem & ".ave"), stem & ".ave", stem & ".avex")
-            temporary = target & "." & Guid.NewGuid().ToString("N") & ".tmp"
-            SaveFile.save(temporary)
-            ' Publish only a fully written save, retaining the previous contents as .bak.
-            If IO.File.Exists(target) Then
-                IO.File.Replace(temporary, target, target & ".bak")
-            Else
-                IO.File.Move(temporary, target)
-            End If
+            SaveFile.save(target)
         Catch ex As Exception
             ShowQuickSaveNotice("Save failed: the game was not saved", False)
             TextEvent.pushLog("Quick save failed: " & ex.Message)
             Return
         Finally
             quickSaveBusy = False
-            If temporary IsNot Nothing Then
-                Try
-                    If IO.File.Exists(temporary) Then IO.File.Delete(temporary)
-                Catch ex As IO.IOException
-                    ' A locked temporary file must not hide the original save error.
-                Catch ex As UnauthorizedAccessException
-                End Try
-            End If
         End Try
 
         ShowQuickSaveNotice("Saved to slot " & quickSaveSlot.ToString() & " (F5)", True)
@@ -3203,7 +3187,7 @@ Public Class Game
     End Sub
 
     '| - SAVE/LOAD - |
-    Sub save(ByVal a As String)
+    Function save(ByVal a As String) As Boolean
         ''save handles the saving of the game
         'Dim writer As IO.StreamWriter
         'IO.File.Delete(a)
@@ -3251,15 +3235,22 @@ Public Class Game
         'writer.Flush()
         'writer.Close()
 
-        SaveFile.save(a)
+        Try
+            IO.Directory.CreateDirectory("saves")
+            SaveFile.save(a)
+        Catch ex As Exception
+            player1.solFlag = False
+            ShowQuickSaveNotice("Save failed: the game was not saved", False)
+            TextEvent.pushLog("Manual save failed: " & ex.Message)
+            Return False
+        End Try
         RememberQuickSaveSlot(a)
         ShowQuickSaveNotice("Saved to slot " & quickSaveSlot.ToString(), True)
         TextEvent.push("Game successfully saved!")
         player1.solFlag = False
         player1.drawPort()
-
-
-    End Sub
+        Return True
+    End Function
     Sub loadSave(ByVal a As String)
         quickSaveSlot = 0
         Dim reader As IO.StreamReader
@@ -3442,11 +3433,12 @@ Public Class Game
                     DDError.saveFileError()
                 End Try
             Else
-                save("saves/s" & fileNum & ".avex")
-                imagesWorkerArg = Convert.ToInt32(fileNum)
-                imagesWorker.RunWorkerAsync()
+                If save("saves/s" & fileNum & ".avex") Then
+                    imagesWorkerArg = Convert.ToInt32(fileNum)
+                    imagesWorker.RunWorkerAsync()
 
-                If IO.File.Exists("saves/s" & fileNum & ".ave") Then IO.File.Delete("saves/s" & fileNum & ".ave")
+                    If IO.File.Exists("saves/s" & fileNum & ".ave") Then IO.File.Delete("saves/s" & fileNum & ".ave")
+                End If
             End If
             If picStart.Visible Then closesol()
         End If

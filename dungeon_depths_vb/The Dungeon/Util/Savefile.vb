@@ -53,19 +53,32 @@
 
     '| - File Creation/Load Segments - |
     Public Shared Sub save(ByVal filename As String)
-        Dim writer As IO.StreamWriter
-        IO.File.Delete(filename)
-        writer = IO.File.CreateText(filename)
+        ' Keep the old save intact until all serialization and file writes succeed.
+        ' A sibling file keeps the final replacement on the same volume.
+        Dim temporary = filename & "." & Guid.NewGuid().ToString("N") & ".tmp"
+        Try
+            Using writer = IO.File.CreateText(temporary)
+                writer.WriteLine(Game.version & SEGMENT_DELIMITER)
+                writer.WriteLine(saveSaveInfoSegment())
+                writer.WriteLine(saveDungeonSettingsSegment())
+                writer.WriteLine(saveDungeonLoop(Game.mDun))
+                writer.WriteLine(saveNPCSLoop())
+                writer.WriteLine(savePlayerLoop(Game.player1))
+            End Using
 
-        writer.WriteLine(Game.version & SEGMENT_DELIMITER)
-        writer.WriteLine(saveSaveInfoSegment())
-        writer.WriteLine(saveDungeonSettingsSegment())
-        writer.WriteLine(saveDungeonLoop(Game.mDun))
-        writer.WriteLine(saveNPCSLoop())
-        writer.WriteLine(savePlayerLoop(Game.player1))
-
-        writer.Flush()
-        writer.Close()
+            If IO.File.Exists(filename) Then
+                IO.File.Replace(temporary, filename, filename & ".bak")
+            Else
+                IO.File.Move(temporary, filename)
+            End If
+        Finally
+            Try
+                If IO.File.Exists(temporary) Then IO.File.Delete(temporary)
+            Catch ex As IO.IOException
+                ' Cleanup must not hide the original save failure.
+            Catch ex As UnauthorizedAccessException
+            End Try
+        End Try
     End Sub
     Public Shared Sub load(ByVal filename As String)
         Dim reader As IO.StreamReader
