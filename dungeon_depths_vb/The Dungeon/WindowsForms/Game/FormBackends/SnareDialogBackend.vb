@@ -2,6 +2,7 @@
 
     Shared baitItemsInd As List(Of Integer) = New List(Of Integer)
     Shared Sub toPnlSnare(sender As Object, e As EventArgs, ByRef p As Player)
+        Game.cboxBait.DropDownStyle = ComboBoxStyle.DropDownList
         Game.cboxBait.Items.Clear()
         baitItemsInd.Clear()
 
@@ -14,13 +15,20 @@
             End If
         Next
 
+        Game.cboxBait.SelectedIndex = 0
         Game.cboxBait.Focus()
         Game.pnlSnare.Visible = True
     End Sub
     Shared Sub fromPnlSnare(sender As Object, e As EventArgs, ByRef p As Player)
-        If Not Game.cboxBait.Text.Equals("Nothing") Then
+        ' Resolve the selected row directly; an empty selection behaves like Nothing.
+        Dim selectedBait = Game.cboxBait.SelectedIndex
+        If selectedBait > 0 AndAlso selectedBait < baitItemsInd.Count Then
 
-            Dim i = (p.inv.item(baitItemsInd(Game.cboxBait.Items.IndexOf(Game.cboxBait.Text))))
+            Dim i = p.inv.item(baitItemsInd(selectedBait))
+            If i Is Nothing OrElse i.count <= 0 Then
+                TextEvent.push("The selected bait is no longer available.")
+                Exit Sub
+            End If
 
             If i.getAName.Contains("Gum") And Not Game.hteach.form.Equals("Arachne") Then
                 p.perks(perk.snarednpc) = 2

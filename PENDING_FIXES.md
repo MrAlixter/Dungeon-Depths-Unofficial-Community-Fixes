@@ -2,6 +2,9 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- Shady Wizard and Stellar Witch no longer check the player's class during construction, avoiding an error when the character is not yet available. Their stock still updates for the current class before conversation.
+- The Snare bait selector defaults to Nothing and safely handles an empty selection. Only listed bait can be selected, and an unavailable item can no longer be consumed or reduced to a negative count.
+
 - Manual saves now write a complete replacement before updating the slot and keep the previous file as a `.bak` backup, matching F5 protection. Failed writes report an error without announcing success or removing the legacy save.
 - Viewing saved characters for fusion preserves the active character's Junk Chime contents and ability lists. Previewing a character saved on another floor also reads that character's optional inventory correctly.
 - Previewing a Cleric/Rogue crystal fusion assigns Necromancer to the fusion candidate instead of changing the current character's class before confirmation.
