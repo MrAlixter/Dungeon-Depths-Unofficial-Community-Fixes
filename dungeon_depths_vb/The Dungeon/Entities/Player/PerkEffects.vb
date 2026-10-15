@@ -826,9 +826,12 @@
     Shared Sub ringRabbitEffect(ByRef p As Player)
         If Not p.equippedAcce.getAName.Equals(RingOfTheRabbit.ITEM_NAME) Then Exit Sub
 
-        Dim rcv As Integer = Math.Min(0.4 * p.getMaxHealth, p.getMaxHealth - p.getIntHealth)
+        Dim maxHealth = p.getMaxHealth
+        If maxHealth <= 0 Then Exit Sub
+        Dim rcv As Integer = Math.Max(0, Math.Min(0.4 * maxHealth, maxHealth - p.getIntHealth))
 
-        p.health += rcv * p.getMaxHealth
+        ' health stores a fraction of maximum HP, while rcv is measured in HP.
+        p.health = Math.Min(1.0, p.health + rcv / maxHealth)
         p.UIupdate()
 
         TextEvent.pushAndLog("Your ring pulses with mana, healing you for " & rcv & " health!")
