@@ -4,3 +4,4 @@ These changes are local and are not included in the published Community Fixes #2
 
 - Manual saves now write a complete replacement before updating the slot and keep the previous file as a `.bak` backup, matching F5 protection. Failed writes report an error without announcing success or removing the legacy save.
 - Viewing saved characters for fusion preserves the active character's Junk Chime contents and ability lists. Previewing a character saved on another floor also reads that character's optional inventory correctly.
+- Searching the shop or Junk Chime inventory by an unidentified potion's displayed name no longer causes an error. Searches also accept spaces as shown in the item list.

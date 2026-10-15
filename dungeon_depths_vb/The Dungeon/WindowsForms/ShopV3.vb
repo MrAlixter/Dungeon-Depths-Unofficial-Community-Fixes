@@ -31,7 +31,7 @@ Public Class ShopV3
         For Each itm In getFormattedInventory(p.inv, inv_type.player)
             If Not p.inv.item(itm) Is Nothing AndAlso Not itm.EndsWith(":") And Not itm.Equals("") Then
                 boxInventory.Items.Add(lineup(p.inv.item(itm).getName(), (p.inv.item(itm).getValue() / 2), p.inv.item(itm).Count))
-                pInventory.Add(itm)
+                pInventory.Add(p.inv.item(itm).getAName())
             Else
                 boxInventory.Items.Add(itm)
             End If
@@ -373,23 +373,17 @@ Public Class ShopV3
         If boxInventoryFilter.Text.Trim = "" Then RefreshScreen() : Exit Sub
 
         boxInventory.Items.Clear()
+        Dim query = boxInventoryFilter.Text.Trim().Replace("_", " ")
 
-        For i As Integer = 0 To pInventory.count - 1
-            If pInventory(i).IndexOf(boxInventoryFilter.Text, 0, StringComparison.CurrentCultureIgnoreCase) > -1 Then
-                Dim ind As Integer
-                For ind = 0 To p.inv.upperBound
-                    If p.inv.item(ind).getAName() = pInventory(i) Then
-                        Exit For
-                    End If
-                Next
-                If pInventory(i).Equals(p.equippedArmor.getAName()) Or pInventory(i).Equals(p.equippedWeapon.getAName()) Then
-                    If p.inv.item(ind).count > 1 Then
-                        boxInventory.Items.Add(lineup(p.inv.item(ind).getName(), Int(p.inv.item(ind).getValue() / 2), p.inv.item(ind).count - 1))
-                    End If
-                Else
-                    boxInventory.Items.Add(lineup(p.inv.item(ind).getName(), Int(p.inv.item(ind).getValue() / 2), p.inv.item(ind).Count))
-                End If
-            End If
+        For Each itemName As String In pInventory
+            ' Keep canonical identity separate from the name shown for mystery potions.
+            Dim item = p.inv.item(itemName)
+            If item Is Nothing Then Continue For
+            If item.getName().Replace("_", " ").IndexOf(query, StringComparison.CurrentCultureIgnoreCase) < 0 Then Continue For
+
+            Dim count = item.count
+            If itemName.Equals(p.equippedArmor.getAName()) Or itemName.Equals(p.equippedWeapon.getAName()) Then count -= 1
+            If count > 0 Then boxInventory.Items.Add(lineup(item.getName(), Int(item.getValue() / 2), count))
         Next
     End Sub
     Private Sub shopFilterUpdate()
