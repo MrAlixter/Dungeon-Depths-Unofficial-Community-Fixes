@@ -3571,32 +3571,26 @@ Public Class Game
     End Sub
     'save access files
     Shared Function getPlayerFromFile(ByVal a As String) As Tuple(Of Player, Double)
-        If Not System.IO.File.Exists(a) And System.IO.File.Exists(a + "x") Then a += "x"
-
-        Dim reader As IO.StreamReader
-        reader = IO.File.OpenText(a)
-
-        Dim player1 As Player = Nothing
-        Dim vers As Double = CDbl(reader.ReadLine().Replace(SaveFile.SEGMENT_DELIMITER, ""))
-
         Try
-            If a.EndsWith(".ave") Then
-                reader.ReadLine()
-                reader.ReadLine()
-                reader.ReadLine()
-                reader.ReadLine()
-                player1 = New Player(reader.ReadLine, vers)
-            ElseIf a.EndsWith(".avex") Then
+            If Not IO.File.Exists(a) AndAlso IO.File.Exists(a & "x") Then a &= "x"
+            Using reader = IO.File.OpenText(a)
+                Dim header = reader.ReadLine()
+                Dim vers As Double
+                If header Is Nothing OrElse Not Double.TryParse(header.Replace(SaveFile.SEGMENT_DELIMITER, ""), vers) Then Return Nothing
+                ' All callers are fusion previews, which only accept the current version.
+                ' Skip older saves before loading them, avoiding legacy load side effects.
+                If vers <> Game.version Then Return Nothing
+
                 Dim lines As List(Of String) = reader.ReadToEnd().Replace(vbCrLf, "").Split(SaveFile.SEGMENT_DELIMITER).ToList
-                player1 = SaveFile.loadPlayerLoop(lines, SaveFile.findFirstPlayerLoop(lines, 0), True)
-            End If
+                Dim start = SaveFile.findFirstPlayerLoop(lines, 0)
+                If start < 0 Then Return Nothing
+                Dim savedPlayer = SaveFile.loadPlayerLoop(lines, start, True)
+                Return New Tuple(Of Player, Double)(savedPlayer, vers)
+            End Using
         Catch ex As Exception
-            reader.Close()
+            ' A missing or damaged candidate must not interrupt the fusion menu.
             Return Nothing
         End Try
-
-        reader.Close()
-        Return New Tuple(Of Player, Double)(player1, vers)
     End Function
 
     '|COMBAT|
@@ -4482,9 +4476,14 @@ Public Class Game
         FusionDialogBackend.btnCancelOnClick(sender, e, player1)
     End Sub
     Private Sub cboxFusion_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboxFusionTarget.SelectedIndexChanged
-        Dim p2 = Game.getPlayerFromFile("saves/s" & FusionDialogBackend.getSaveInd(cboxFusionTarget.SelectedIndex) & ".ave").Item1
-
-        FusionDialogBackend.updateDisplay(player1, p2)
+        Dim slot = FusionDialogBackend.getSaveInd(cboxFusionTarget.SelectedIndex)
+        If slot < 1 Then Return
+        Dim saved = Game.getPlayerFromFile("saves/s" & slot & ".ave")
+        If saved Is Nothing Then
+            lblFusionLVL.Text = "Saved character unavailable"
+            Return
+        End If
+        FusionDialogBackend.updateDisplay(player1, saved.Item1)
     End Sub
 
     '| - BAIT DIALOG BOX - |

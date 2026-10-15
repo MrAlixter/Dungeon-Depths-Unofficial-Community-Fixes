@@ -8,7 +8,14 @@ Public Class FusionDialogBackend
     Shared possibleFusions As Dictionary(Of Integer, Player) = New Dictionary(Of Integer, Player)
     Shared fType As TypeOfFusion = TypeOfFusion.CRYSTAL_FUSION
     Shared Sub btnOKOnClick(sender As Object, e As EventArgs, ByRef p As Player)
-        Dim p2 = Game.getPlayerFromFile("saves/s" & getSaveInd(Game.cboxFusionTarget.SelectedIndex) & ".ave").Item1
+        Dim slot = getSaveInd(Game.cboxFusionTarget.SelectedIndex)
+        If slot < 1 Then Return
+        Dim saved = Game.getPlayerFromFile("saves/s" & slot & ".ave")
+        If saved Is Nothing Then
+            TextEvent.push("This saved character could not be read. Please reopen the fusion menu.")
+            Return
+        End If
+        Dim p2 = saved.Item1
 
         If fType = TypeOfFusion.CRYSTAL_FUSION Then
             TextEvent.push(p.name & " takes the fusion crystal in both hands as they glance over at " & p2.name & _
@@ -98,12 +105,14 @@ Public Class FusionDialogBackend
         Game.picFusionPort.BackgroundImage = fuPlay.prt.draw()
     End Sub
 
-    Shared Function getSaveInd(ByVal i As Integer)
+    Shared Function getSaveInd(ByVal i As Integer) As Integer
+        If i < 0 OrElse i >= possibleFusions.Count Then Return -1
         Return possibleFusions.Keys(i)
     End Function
 
     Shared Sub getFusionTargets(ByVal p As Player)
         possibleFusions.Clear()
+        Game.cboxFusionTarget.Items.Clear()
 
         For i = 1 To 10
             Dim saveName = "saves/s" & i & ".ave"
