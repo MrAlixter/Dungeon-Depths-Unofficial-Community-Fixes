@@ -3588,7 +3588,7 @@ Public Class Game
                 player1 = New Player(reader.ReadLine, vers)
             ElseIf a.EndsWith(".avex") Then
                 Dim lines As List(Of String) = reader.ReadToEnd().Replace(vbCrLf, "").Split(SaveFile.SEGMENT_DELIMITER).ToList
-                player1 = SaveFile.loadPlayerLoop(lines, SaveFile.findFirstPlayerLoop(lines, 0))
+                player1 = SaveFile.loadPlayerLoop(lines, SaveFile.findFirstPlayerLoop(lines, 0), True)
             End If
         Catch ex As Exception
             reader.Close()

@@ -745,7 +745,7 @@
 
         Return save_loop & vbCrLf & PLAYER_END_SEG & SEGMENT_DELIMITER
     End Function
-    Public Shared Function loadPlayerLoop(ByVal save As List(Of String), ByVal start_pos As Integer) As Player
+    Public Shared Function loadPlayerLoop(ByVal save As List(Of String), ByVal start_pos As Integer, Optional ByVal preview As Boolean = False) As Player
         If Not save(start_pos).StartsWith(PLAYER_HEADER_SEG) Then MsgBox(save(start_pos) & " " & PLAYER_HEADER_SEG) : Throw New Exception("Player at line " & start_pos & " is corrupt!")
 
         Dim p As Player = New Player()
@@ -860,21 +860,30 @@
         CType(p.inv.item(69), ThrallCollar).setFormerLife(thrall_collar(0), New Tuple(Of Integer, Boolean, Boolean)(CInt(thrall_collar(1)), CBool(thrall_collar(2)), CBool(thrall_collar(3))))
         start_pos += 1 + inv_tuple.Item2
 
-        If (Game.mDun.numCurrFloor = 4 And Game.mDun.floor_boss(4) = "Ooze Empress") Then
-            Game.floor_4_starting_inv = loadTempInvSegment(save(start_pos))
+        ' Preview candidates may be on a different floor from the active player.
+        If save(start_pos).StartsWith(TEMP_INVENTORY_HEADER_SEG & VALUE_DELIMITER) Then
+            Dim temporary_inventory = loadTempInvSegment(save(start_pos))
+            If Not preview Then Game.floor_4_starting_inv = temporary_inventory
             ' TINV occupies one segment; the optional chime inventory starts after it.
             start_pos += 1
         End If
 
         If UBound(subseg) >= 25 AndAlso CBool(subseg(25)) Then
             Dim chime_inv_tuple = loadInventoryLoop(save, start_pos)
-            JunkChime.inv = chime_inv_tuple.Item1
+            If Not preview Then JunkChime.inv = chime_inv_tuple.Item1
             start_pos += chime_inv_tuple.Item2
-        Else
+        ElseIf Not preview Then
             ' Shared data survives between loads, including saves predating the chime flag.
             JunkChime.inv = Nothing
         End If
 
+        If preview Then
+            ' Restore saved equipment directly, without equip events that affect the game.
+            p.equippedWeapon = p.currState.equippedWeapon
+            p.equippedArmor = p.currState.equippedArmor
+            p.equippedAcce = p.currState.equippedAcce
+            p.equippedGlasses = p.currState.equippedGlasses
+        End If
         p.currState.load(p, True)
         If p.perks(perk.tfedbyweapon) > 0 Then p.equippedWeapon = p.currState.equippedWeapon
         If Not p.equippedWeapon.getAName.Equals("Fists") Then p.equippedWeapon = p.inv.item(p.equippedWeapon.getId)
@@ -884,10 +893,11 @@
         p.turnCt = Game.getTurn
 
         p.allRoute()
-        p.drawPort()
-
-        p.magicRoute()
-        p.specialRoute()
+        If Not preview Then
+            p.drawPort()
+            p.magicRoute()
+            p.specialRoute()
+        End If
 
         p.solFlag = False
 
