@@ -199,7 +199,6 @@ Public Class Game
     '| - STARTUP - |
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles Me.Load
         If Not IO.File.Exists("sett.ing") Then Settings.makeNewSetting()
-        If Not IO.File.Exists("configs.ave") Then createConfigs()
         If Not IO.Directory.Exists("presets") Then IO.Directory.CreateDirectory("presets")
         If Not IO.Directory.Exists("saves") Then IO.Directory.CreateDirectory("saves")
         If Not IO.Directory.Exists("floors") Then IO.Directory.CreateDirectory("floors")
@@ -280,33 +279,6 @@ Public Class Game
         If compDP Then w.WriteLine("Cynn's Ally")
         If compWSMecha Then w.WriteLine("Mecha-Warrior")
         If becameDove Then w.WriteLine("Mad Bird")
-        w.Close()
-    End Sub
-    Sub createConfigs()
-        Dim w As StreamWriter
-        w = File.CreateText("configs.ave")
-        w.WriteLine("OemQuestion")
-        w.WriteLine("N")
-        w.WriteLine("Y")
-        w.WriteLine("M")
-        w.WriteLine("OemQuotes")
-        w.WriteLine("L")
-        w.WriteLine("K")
-        w.WriteLine("J")
-        w.WriteLine("P")
-        w.WriteLine("U")
-        w.WriteLine("Q")
-        w.WriteLine("B")
-        w.WriteLine("V")
-        w.WriteLine("C")
-        w.WriteLine("Z")
-        w.WriteLine("X")
-        w.WriteLine("T")
-        w.WriteLine("OemSemicolon")
-        w.WriteLine("D")
-        w.WriteLine("A")
-        w.WriteLine("S")
-        w.WriteLine("W")
         w.Close()
     End Sub
     Sub newGame()
@@ -434,17 +406,11 @@ Public Class Game
         drawBoard()
     End Sub
     Sub loadCKeys()
-        cKeys.Clear()
-        Dim sr As StreamReader
-        Dim kc As KeysConverter = New KeysConverter()
-        sr = IO.File.OpenText("configs.ave")
-        Dim nextKey As String = sr.ReadLine()
-        While nextKey <> ""
-            cKeys.Add(kc.ConvertFromString(nextKey))
-            nextKey = sr.ReadLine()
-        End While
-        cKeys.Reverse()
-        sr.Close()
+        Dim parsed As List(Of Keys) = Nothing
+        Dim duplicate As String = Nothing
+        ControlBindings.TryParse(ControlBindings.ReadNames(), parsed, duplicate)
+        parsed.Reverse()
+        cKeys = parsed
     End Sub
 
     '| - BOARD GENERATION - |

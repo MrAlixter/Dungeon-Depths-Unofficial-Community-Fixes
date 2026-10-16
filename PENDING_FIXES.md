@@ -2,6 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- Invalid or duplicate control bindings no longer erase the existing settings. Saving controls keeps the previous configuration as a `.bak` backup, and a failed write leaves the editor open. Missing or damaged controls files use the default keys until new settings are saved.
 - Shady Wizard and Stellar Witch no longer check the player's class during construction, avoiding an error when the character is not yet available. Their stock still updates for the current class before conversation.
 - The Snare bait selector defaults to Nothing and safely handles an empty selection. Only listed bait can be selected, and an unavailable item can no longer be consumed or reduced to a negative count.
 

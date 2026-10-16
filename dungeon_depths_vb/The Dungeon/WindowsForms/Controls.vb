@@ -7,8 +7,7 @@ Public Class Controls
         DDUtils.resizeForm(Me)
         Me.CenterToParent()
 
-        Dim sr As StreamReader
-        sr = IO.File.OpenText("configs.ave")
+        Dim bindings = ControlBindings.ReadNames()
         keys.Clear()
 
         'scale to the screen size
@@ -17,34 +16,35 @@ Public Class Controls
                 AddHandler Me.Controls(i).KeyDown, AddressOf txtChanged
                 AddHandler Me.Controls(i).Click, AddressOf txt_Click
                 keys.Add(Me.Controls(i))
-                Me.Controls(i).Text = sr.ReadLine
+                Me.Controls(i).Text = bindings(keys.Count - 1)
             End If
         Next
 
-        sr.Close()
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
-        Dim sw As StreamWriter
-        sw = File.CreateText("configs.ave")
-        Dim used As New List(Of String)
-        For i = 0 To keys.count - 1
-            If keys(i).Text.Equals("Invalid") Or keys(i).Text.Equals("") Then
+        Dim bindings = keys.Select(Function(box) box.Text).ToArray()
+        Dim parsed As List(Of Keys) = Nothing
+        Dim duplicate As String = Nothing
+        ' Validate the whole mapping before opening any file for writing.
+        If Not ControlBindings.TryParse(bindings, parsed, duplicate) Then
+            If duplicate Is Nothing Then
                 DDError.invalidControlKeyError()
-                sw.Close()
-                Exit Sub
-                Exit For
-            ElseIf used.Contains(keys(i).Text) Then
-                DDError.controlKeyInUseError(keys(i).Text)
-                sw.Close()
-                Exit Sub
-                Exit For
             Else
-                sw.WriteLine(keys(i).Text)
-                used.Add(keys(i).Text)
+                DDError.controlKeyInUseError(duplicate)
             End If
-        Next
-        sw.Close()
+            Exit Sub
+        End If
+
+        Try
+            ControlBindings.WriteNames(bindings)
+        Catch ex As IOException
+            MessageBox.Show("Could not save controls. Your previous settings were kept. Please try again.", "Controls")
+            Exit Sub
+        Catch ex As UnauthorizedAccessException
+            MessageBox.Show("Could not save controls. Check that the game folder is writable and try again.", "Controls")
+            Exit Sub
+        End Try
         Me.Close()
     End Sub
     Private Sub Button2_Click(sender As Object, e As EventArgs)
@@ -171,5 +171,62 @@ Public Class Controls
     End Sub
     Private Sub txt_Click(sender As TextBox, e As EventArgs)
         sender.Text = ""
+    End Sub
+End Class
+
+' File order matches the controls editor; Game reverses it for command indices.
+Friend Class ControlBindings
+    Public Shared Function DefaultNames() As String()
+        Return {"OemQuestion", "N", "Y", "M", "OemQuotes", "L", "K", "J", "P", "U", "Q",
+                "B", "V", "C", "Z", "X", "T", "OemSemicolon", "D", "A", "S", "W"}
+    End Function
+
+    Public Shared Function TryParse(names As String(), ByRef parsed As List(Of Keys), ByRef duplicate As String) As Boolean
+        parsed = New List(Of Keys)
+        duplicate = Nothing
+        If names.Length <> DefaultNames().Length Then Return False
+        For Each binding In names
+            Dim key As Keys
+            If Not [Enum].TryParse(binding, True, key) OrElse key = Keys.None OrElse
+                Not [Enum].IsDefined(GetType(Keys), key) Then Return False
+            If parsed.Contains(key) Then
+                duplicate = binding
+                Return False
+            End If
+            parsed.Add(key)
+        Next
+        Return True
+    End Function
+
+    Public Shared Function ReadNames() As String()
+        Try
+            Dim names = File.ReadAllLines("configs.ave")
+            Dim parsed As List(Of Keys) = Nothing
+            Dim duplicate As String = Nothing
+            If TryParse(names, parsed, duplicate) Then Return names
+        Catch ex As IOException
+        Catch ex As UnauthorizedAccessException
+        End Try
+        ' Keep a damaged file intact until the player explicitly saves new settings.
+        Return DefaultNames()
+    End Function
+
+    Public Shared Sub WriteNames(names As String())
+        Dim filename = "configs.ave"
+        Dim temporary = filename & "." & Guid.NewGuid().ToString("N") & ".tmp"
+        Try
+            File.WriteAllLines(temporary, names)
+            If File.Exists(filename) Then
+                File.Replace(temporary, filename, filename & ".bak")
+            Else
+                File.Move(temporary, filename)
+            End If
+        Finally
+            Try
+                If File.Exists(temporary) Then File.Delete(temporary)
+            Catch ex As IOException
+            Catch ex As UnauthorizedAccessException
+            End Try
+        End Try
     End Sub
 End Class
