@@ -2,6 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- Lurk's opening surprise now survives enemy initialization: newly spawned foes skip their first turn while Lurk is active, then resume acting normally.
 - Selling the Sword of the Brutal during Breaking an Egg no longer removes a second copy. Selling a spare keeps the equipped sword, and an equipped-only sword that was not sold cannot trigger the quest handover. Direct quest handover still consumes one sword.
 - Enemies killed by poison, bleeding or burning stop their turn immediately. Polymorphed enemies no longer attack or attempt to revert after death, and repeated death calls cannot repeat their death handling.
 - Invalid or duplicate control bindings no longer erase the existing settings. Saving controls keeps the previous configuration as a `.bak` backup, and a failed write leaves the editor open. Missing or damaged controls files use the default keys until new settings are saved.
