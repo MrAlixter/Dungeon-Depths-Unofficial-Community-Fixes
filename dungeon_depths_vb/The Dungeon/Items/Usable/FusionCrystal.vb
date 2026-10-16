@@ -51,10 +51,13 @@
     End Sub
 
     Shared Function nameFusion(ByVal s1 As String, ByVal s2 As String) As String
+        If String.IsNullOrWhiteSpace(s1) Then Return If(String.IsNullOrWhiteSpace(s2), "Adventurer", s2)
+        If String.IsNullOrWhiteSpace(s2) Then Return s1
         Dim vowels() As String = {"a", "e", "i", "o", "u"}
         If s1.Equals(s2) Then Return s1
         s1 = s1.ToLower
         s2 = s2.ToLower
+        Dim fallback = s1 & s2
         For i = 1 To s1.Length
             If Not vowels.Contains(s1.Substring(s1.Length - 1, 1)) Then
                 s1 = s1.Substring(0, s1.Length - 1)
@@ -66,13 +69,15 @@
         For i = 1 To s2.Length
             If Not vowels.Contains(s2.Substring(0, 1)) Or ct = 0 Then
                 s2 = s2.Substring(1, s2.Length - 1)
-                If vowels.Contains(s2.Substring(0, 1)) Then ct += 1
+                If s2.Length > 0 AndAlso vowels.Contains(s2.Substring(0, 1)) Then ct += 1
             Else
                 s2 = s2.Substring(1, s2.Length - 1)
                 Exit For
             End If
         Next
         Dim out As String = (s1 + s2)
+        ' Short or vowel-free names can both be exhausted by the trimming loops.
+        If out.Length = 0 Then out = fallback
         out = out.Substring(0, 1).ToUpper() + out.Substring(1, out.Length - 1)
         Return out
     End Function
