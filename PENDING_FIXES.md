@@ -2,6 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- Shop and Junk Chime windows safely handle clearing the last selected item and pressing Inspect on an empty separator row.
 - Crystal fusion consumes one Fusion Crystal instead of two. Cancelling still returns the reserved crystal, and crystals carried by the saved partner are retained.
 - Fusion name generation safely handles one-letter, vowel-free and missing names, avoiding errors while listing or combining saved characters.
 - Lurk's opening surprise now survives enemy initialization: newly spawned foes skip their first turn while Lurk is active, then resume acting normally.

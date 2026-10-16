@@ -149,7 +149,7 @@ Public Class ShopV3
         If Not sk Is Nothing And Not Game.lblEvent.Visible And Not Game.pnlEvent.Visible Then TextEvent.pushNPCDialog(sk.postPurchaseDialog(p))
     End Sub
     Private Sub inventory_SelectedIndexChange(sender As Object, e As EventArgs) Handles boxInventory.SelectedIndexChanged, boxShop.SelectedIndexChanged
-        If sender.SelectedItem Is Nothing Or sender.SelectedItem.endsWith(":") Or sender.SelectedItem.Equals("") Then Exit Sub
+        If sender.SelectedItem Is Nothing OrElse sender.SelectedItem.endsWith(":") OrElse sender.SelectedItem.Equals("") Then Exit Sub
 
         Dim ind As Integer
         Dim name As String = Replace(sender.SelectedItem.ToString.Substring(0, P_ITEMNAME_LENGTH).TrimEnd, " ", "_")
@@ -179,7 +179,7 @@ Public Class ShopV3
             name = Regex.Split(boxShop.SelectedItems(0), ChrW(8203))(0).Trim()
         End If
 
-        If name IsNot Nothing Then
+        If Not String.IsNullOrEmpty(name) Then
             If name.Last = "." Then
                 name = name.Substring(0, name.Length - 1)
             End If
