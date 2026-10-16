@@ -104,10 +104,15 @@
     Public Overrides Sub die(ByRef cause As Entity)
         If isDead Then Exit Sub
         ' The original handles rewards; the active transformed body owns its queued action.
-        Me.isDead = True
-        currTarget = Nothing
-        nextCombatAction = Nothing
         originalShape.die(cause)
+        Me.isDead = originalShape.isDead
+        If isDead Then
+            currTarget = Nothing
+            nextCombatAction = Nothing
+        Else
+            ' Mayue and other revival handlers can survive a lethal hit.
+            health = originalShape.health
+        End If
     End Sub
 
     Public Shared Function polymorph(ByRef t As NPC, ByRef p As Player, ByVal dur As Integer, ByVal form As String) As PolymorphedNPC
