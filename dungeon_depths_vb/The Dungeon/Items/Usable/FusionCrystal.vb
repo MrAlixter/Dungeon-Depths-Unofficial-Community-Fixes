@@ -115,7 +115,7 @@
 
         player.inv.add(0, -1)
         player.inv.add(2, -1)
-        player.inv.add(58, -1)
+        ' use() already reserved the crystal before the fusion preview was created.
 
         player.breastSize = p1.breastSize + p2.breastSize / 2
 
