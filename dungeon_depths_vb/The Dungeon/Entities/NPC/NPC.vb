@@ -58,6 +58,7 @@ Public Class NPC
         Next
     End Sub
     Public Overrides Sub update()
+        If isDead Then Exit Sub
         If (Game.player1.className = "Thrall" And Me.name.Contains("Thrall")) Or
            (Game.player1.formName = "Arachne" And Me.name.Contains("Arachne")) Or
             (Game.player1.formName = "Slime" And Me.name.Contains("Slime")) Or
@@ -88,6 +89,7 @@ Public Class NPC
             TextEvent.pushAndLog(DDUtils.capitalizeFirst(getNameWithTitle) & " takes " & d & " poison damage!")
             takeDMG(d, Game.player1)
             perks(npc_perk.poison) -= 1
+            If isDead Then Exit Sub
         End If
 
         If perks(npc_perk.bleed) > 4 Then
@@ -95,11 +97,13 @@ Public Class NPC
             TextEvent.pushAndLog(DDUtils.capitalizeFirst(getNameWithTitle) & " takes " & d & " major bleed damage!")
             takeDMG(d, Game.player1)
             perks(npc_perk.bleed) -= 1
+            If isDead Then Exit Sub
         ElseIf perks(npc_perk.bleed) > -1 Then
             Dim d As Integer = Math.Min(0.1 * getMaxHealth(), 600)
             TextEvent.pushAndLog(DDUtils.capitalizeFirst(getNameWithTitle) & " takes " & d & " bleed damage!")
             takeDMG(d, Game.player1)
             perks(npc_perk.bleed) -= 1
+            If isDead Then Exit Sub
         End If
 
         If perks(npc_perk.burn) > -1 Then
@@ -107,9 +111,11 @@ Public Class NPC
             TextEvent.pushAndLog(DDUtils.capitalizeFirst(getNameWithTitle) & " takes " & d & " fire damage!")
             takeDMG(d, Game.player1)
             perks(npc_perk.burn) -= 1
+            If isDead Then Exit Sub
         End If
 
         MyBase.update()
+        If isDead Then Exit Sub
 
         reactToTF()
 
@@ -478,7 +484,7 @@ Public Class NPC
         Dim took_damage = MyBase.takeDMG(dmg, source)
 
         If took_damage Then
-            If Not source Is Nothing Then currTarget = source
+            If Not isDead AndAlso source IsNot Nothing Then currTarget = source
             Game.lblEHealthChange.Tag -= dmg
         End If
 

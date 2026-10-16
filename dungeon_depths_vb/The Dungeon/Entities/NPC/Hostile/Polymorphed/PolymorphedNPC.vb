@@ -102,7 +102,11 @@
     End Sub
 
     Public Overrides Sub die(ByRef cause As Entity)
+        If isDead Then Exit Sub
+        ' The original handles rewards; the active transformed body owns its queued action.
         Me.isDead = True
+        currTarget = Nothing
+        nextCombatAction = Nothing
         originalShape.die(cause)
     End Sub
 
