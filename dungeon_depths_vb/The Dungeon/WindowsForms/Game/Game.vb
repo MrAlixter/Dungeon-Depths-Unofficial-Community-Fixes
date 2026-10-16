@@ -2863,7 +2863,12 @@ Public Class Game
         closeLblEvent()
 
         Dim x_prompt As String = InputBox("Wait for how many turns?", "Wait Timer", 0)
-        Dim x As Integer = Math.Min(If(IsNumeric(x_prompt), CInt(x_prompt), 0), 1000)
+        Dim requestedTurns As Double
+        Dim x As Integer = 0
+        ' Clamp before converting to Integer; even a valid numeric input can exceed its range.
+        If Double.TryParse(x_prompt, requestedTurns) AndAlso Not Double.IsNaN(requestedTurns) Then
+            x = CInt(Math.Max(0, Math.Min(requestedTurns, 1000)))
+        End If
         x_prompt = x
 
         TextEvent.pushLog("You begin to wait...")
