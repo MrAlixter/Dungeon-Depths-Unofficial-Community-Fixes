@@ -2,6 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- Shop search results retain the merchant's discounts and markups, so displayed prices match the purchase charge.
 - The wait timer safely handles oversized and invalid input. Accepted numbers are limited to 0–1000 turns before conversion, avoiding an overflow error.
 - Shop and Junk Chime windows safely handle clearing the last selected item and pressing Inspect on an empty separator row.
 - Crystal fusion consumes one Fusion Crystal instead of two. Cancelling still returns the reserved crystal, and crystals carried by the saved partner are retained.

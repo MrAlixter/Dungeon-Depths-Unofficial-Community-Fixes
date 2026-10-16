@@ -407,7 +407,7 @@ Public Class ShopV3
                 End If
             Next
             If skInventory(i).IndexOf(boxShopFilter.Text, 0, StringComparison.CurrentCultureIgnoreCase) > -1 Then
-                boxShop.Items.Add(lineupSeller(skInv.item(ind).getAName(), skInv.item(ind).getValue()))
+                boxShop.Items.Add(lineupSeller(skInv.item(ind).getAName(), ShopNPC.getAdjustedValue(sk, skInv.item(ind).getAName())))
             End If
         Next
     End Sub
