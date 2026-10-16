@@ -277,6 +277,7 @@ Public Class ShopV3
             'sell each of the items to the shopkeeper if they can afford them
             For Each index In item_indexes_to_sell
                 Dim item As Item = p.inv.item(index)
+                Dim countBefore = item.count
 
                 If item.getName().Contains(p.equippedArmor.getName()) Or item.getName().Contains(p.equippedWeapon.getName()) Or item.getName().Contains(p.equippedAcce.getName()) Or item.getName().Contains(p.equippedGlasses.getName()) Then
                     If item.count - number.Value >= 1 Then
@@ -293,7 +294,7 @@ Public Class ShopV3
                     End If
                 End If
 
-                If Not item.onSell Is Nothing Then item.onSell()
+                If item.count < countBefore AndAlso item.onSell IsNot Nothing Then item.onSell()
             Next
 
             p.gold += cost

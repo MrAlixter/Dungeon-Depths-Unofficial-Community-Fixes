@@ -71,10 +71,16 @@ Friend Class BEggGetSword
         TextEvent.pushYesNo("Turn over the sword?", AddressOf complete3, AddressOf fromNPC)
     End Sub
     Private Sub complete3()
+        finishHandover(False)
+    End Sub
+    Private Sub finishHandover(ByVal alreadySold As Boolean)
         If Game.shop_npc_engaged Then Game.leaveNPC()
 
-        Game.player1.inv.add(TargaxSword.ITEM_NAME, -1)
-        If Game.player1.equippedWeapon.getAName.Equals(TargaxSword.ITEM_NAME) Then EquipmentDialogBackend.equipWeapon(Game.player1, "Fists", False)
+        ' A shop sale has already removed its copy; only direct handover consumes here.
+        If Not alreadySold Then
+            Game.player1.inv.add(TargaxSword.ITEM_NAME, -1)
+            If Game.player1.equippedWeapon.getAName.Equals(TargaxSword.ITEM_NAME) Then EquipmentDialogBackend.equipWeapon(Game.player1, "Fists", False)
+        End If
 
         Game.player1.perks(perk.fvHasSword) = 1
         Game.player1.addXP(1000)
@@ -89,7 +95,7 @@ Friend Class BEggGetSword
 
         Game.shopMenu.Close()
 
-        obj.complete3()
+        obj.finishHandover(True)
     End Sub
     Public Overrides Function getDesc() As String
         Return description & "  [" & Game.player1.inv.getCountAt(New TargaxSword().getAName) & "/1]"
