@@ -11,8 +11,6 @@ Public Class ShopV3
     Private Const P_PRICE_LENGTH As Integer = 7
     Private Const S_PRICE_LENGTH As Integer = 8
 
-    Public Shared current_value As Integer
-
     Dim sk As ShopNPC = Game.active_shop_npc
     Dim skInventory As List(Of String) = Nothing
 
@@ -193,9 +191,6 @@ Public Class ShopV3
         End If
 
     End Sub
-    Private Sub number_ValueChanged(sender As Object, e As EventArgs) Handles number.ValueChanged
-        current_value = number.Value
-    End Sub
 
     '| - TEXT FORMATTING - |
     Function lineup(ByVal itemName As String, ByVal price As Integer, ByVal count As Integer)
@@ -294,7 +289,8 @@ Public Class ShopV3
                     End If
                 End If
 
-                If item.count < countBefore AndAlso item.onSell IsNot Nothing Then item.onSell()
+                ' Sale effects receive the actual quantity, not the requested spinner value.
+                If item.count < countBefore AndAlso item.onSell IsNot Nothing Then item.onSell(countBefore - item.count)
             Next
 
             p.gold += cost

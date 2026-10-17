@@ -31,7 +31,7 @@
     Public stores_inanimate_ent As Boolean = False
 
     Public saleLim As Integer = 999
-    Public onSell As Action = Nothing
+    Public onSell As Action(Of Integer) = Nothing
     Public onBuy As Action = Nothing
     Public durability As Integer = 100
     Private inanimate_ent As InanimateEntity = Nothing

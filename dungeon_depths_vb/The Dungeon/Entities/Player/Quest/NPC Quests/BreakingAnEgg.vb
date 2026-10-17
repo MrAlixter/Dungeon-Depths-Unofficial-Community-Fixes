@@ -88,7 +88,7 @@ Friend Class BEggGetSword
                                                   "+1000 XP")
     End Sub
 
-    Shared Sub completeStep()
+    Shared Sub completeStep(ByVal quantitySold As Integer)
         If Not Game.player1.quests(qInd.banEgg).getActive Then Exit Sub
 
         Dim obj = New BEggGetSword

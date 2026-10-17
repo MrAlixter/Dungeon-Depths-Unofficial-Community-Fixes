@@ -24,7 +24,7 @@
                 "Perhaps a smith could make something if they bought it from you...")
     End Sub
 
-    Sub doOnSell()
+    Sub doOnSell(ByVal quantitySold As Integer)
         If Game.active_shop_npc.getName.ToUpper.Contains("SMITH") Then
             TextEvent.pushAndLog("Iron Dagger now availible for sale!")
             Game.active_shop_npc.inv.add(IronDagger.ITEM_NAME, 1)

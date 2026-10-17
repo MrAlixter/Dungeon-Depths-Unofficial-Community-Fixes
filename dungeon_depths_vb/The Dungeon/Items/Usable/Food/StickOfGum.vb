@@ -26,8 +26,8 @@
 
     End Sub
 
-    Sub npcTF()
-        If ShopV3.current_value >= 50 And Not Game.active_shop_npc.form.Equals("Bimbo") Then
+    Sub npcTF(ByVal quantitySold As Integer)
+        If quantitySold >= 50 And Not Game.active_shop_npc.form.Equals("Bimbo") Then
             TextEvent.pushLog("As the " & Game.active_shop_npc.getNameWithTitle() & " accepts the pile of gum, the air crackles with pink energy...")
             Game.active_shop_npc.toBimbo()
         End If
