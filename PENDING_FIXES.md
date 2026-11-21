@@ -2,6 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- Character creation opens at the top of its embedded window, with scrollbars only when its content needs them.
 - Character creation opens inside the game window. Close Menu defaults to Escape and can be rebound in Controls. Closing character creation returns to the start menu.
 - Closing a shop with no merchant portrait now uses the merchant's usual farewell.
 - Controls, Settings, About, dungeon generation settings, shops and Junk Chime now open inside the game window. Large menus can be scrolled, and the Controls save and cancel buttons stay in view.

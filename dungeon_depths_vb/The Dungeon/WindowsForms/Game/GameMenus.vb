@@ -57,7 +57,7 @@ Partial Public Class Game
         Using frame As New Panel With {.Name = "GameMenuFrame", .BackColor = Color.Black, .ForeColor = Color.White, .BorderStyle = BorderStyle.FixedSingle}
             Dim title As New Label With {.Dock = DockStyle.Top, .Height = 32, .TextAlign = ContentAlignment.MiddleLeft, .Padding = New Padding(6, 0, 0, 0)}
             Dim closeButton As New Button With {.Text = "Close", .Dock = DockStyle.Right, .Width = 72, .FlatStyle = FlatStyle.Flat}
-            Dim body As New Panel With {.Dock = DockStyle.Fill, .AutoScroll = True}
+            Dim body As New Panel With {.Dock = DockStyle.Fill}
             Dim footer As New FlowLayoutPanel With {.Dock = DockStyle.Bottom, .FlowDirection = FlowDirection.RightToLeft, .WrapContents = False, .Visible = False}
             title.Controls.Add(closeButton)
             frame.Controls.Add(body)
@@ -95,6 +95,9 @@ Partial Public Class Game
                 menu.TopLevel = False
                 menu.FormBorderStyle = FormBorderStyle.None
                 body.Controls.Add(menu)
+                ' Start with a fitted frame. Load can resize the form again, so
+                ' enable scrolling only after the final layout is in place.
+                fit(Me, EventArgs.Empty)
                 Me.Controls.Add(frame)
                 frame.BringToFront()
                 AddHandler menu.FormClosing, closing
@@ -116,7 +119,10 @@ Partial Public Class Game
                 AddHandler Me.ClientSizeChanged, fit
                 AddHandler menu.SizeChanged, fit
                 fit(Me, EventArgs.Empty)
+                body.AutoScroll = True
+                body.AutoScrollPosition = Point.Empty
                 menu.Select()
+                frame.Refresh()
                 Do While Not finished AndAlso Not Me.IsDisposed AndAlso Not menu.IsDisposed
                     Application.DoEvents()
                     If Not finished AndAlso Not Me.IsDisposed AndAlso Not menu.IsDisposed Then WaitMessage()
