@@ -54,11 +54,11 @@ Partial Public Class Game
         Dim previousFocus = ActiveControl
         Dim background = Me.Controls.Cast(Of Control)().Where(Function(c) c.Enabled).ToArray()
         Dim finished As Boolean
-        Using frame As New Panel With {.Name = "GameMenuFrame", .BackColor = Color.Black, .ForeColor = Color.White, .BorderStyle = BorderStyle.FixedSingle}
+        Using frame As New Panel With {.Name = "GameMenuFrame", .Visible = False, .BackColor = Color.Black, .ForeColor = Color.White, .BorderStyle = BorderStyle.FixedSingle}
             Dim title As New Label With {.Dock = DockStyle.Top, .Height = 32, .TextAlign = ContentAlignment.MiddleLeft, .Padding = New Padding(6, 0, 0, 0)}
             Dim closeButton As New Button With {.Text = "Close", .Dock = DockStyle.Right, .Width = 72, .FlatStyle = FlatStyle.Flat}
             Dim body As New Panel With {.Dock = DockStyle.Fill}
-            Dim footer As New FlowLayoutPanel With {.Dock = DockStyle.Bottom, .FlowDirection = FlowDirection.RightToLeft, .WrapContents = False, .Visible = False}
+            Dim footer As New FlowLayoutPanel With {.Dock = DockStyle.Bottom, .FlowDirection = FlowDirection.RightToLeft, .WrapContents = False, .Height = 0, .Visible = False}
             title.Controls.Add(closeButton)
             frame.Controls.Add(body)
             frame.Controls.Add(footer)
@@ -77,7 +77,7 @@ Partial Public Class Game
                 Sub()
                     Dim available = Me.ClientSize
                     Dim width = Math.Min(available.Width, menu.Width + 2)
-                    Dim desiredHeight = menu.Height + title.Height + If(footer.Visible, footer.Height, 0) + 2
+                    Dim desiredHeight = menu.Height + title.Height + footer.Height + 2
                     If width < menu.Width + 2 Then desiredHeight += SystemInformation.HorizontalScrollBarHeight
                     Dim height = Math.Min(available.Height, desiredHeight)
                     If height < desiredHeight Then
@@ -95,8 +95,8 @@ Partial Public Class Game
                 menu.TopLevel = False
                 menu.FormBorderStyle = FormBorderStyle.None
                 body.Controls.Add(menu)
-                ' Start with a fitted frame. Load can resize the form again, so
-                ' enable scrolling only after the final layout is in place.
+                ' The form can resize and paint its children during Load.
+                ' Keep the frame hidden until the final layout is ready.
                 fit(Me, EventArgs.Empty)
                 Me.Controls.Add(frame)
                 frame.BringToFront()
@@ -120,6 +120,7 @@ Partial Public Class Game
                 AddHandler menu.SizeChanged, fit
                 fit(Me, EventArgs.Empty)
                 body.AutoScroll = True
+                frame.Show()
                 body.AutoScrollPosition = Point.Empty
                 menu.Select()
                 frame.Refresh()
