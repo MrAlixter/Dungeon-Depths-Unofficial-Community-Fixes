@@ -2,6 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- The map, inventory and log have matching frames and dark action buttons that fit the game palette in windowed and fullscreen modes.
 - Press Alt+Enter to switch between borderless fullscreen and your previous window size and position. The game keeps its current interface scale.
 - Embedded menus appear after their layout is ready. Character creation opens at the top, with scrollbars only when its content needs them.
 - Character creation opens inside the game window. Close Menu defaults to Escape and can be rebound in Controls. Closing character creation returns to the start menu.

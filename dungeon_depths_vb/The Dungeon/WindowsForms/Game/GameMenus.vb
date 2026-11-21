@@ -9,6 +9,87 @@ Partial Public Class Game
     Private windowedBorder As FormBorderStyle
     Private windowedScreenSize As String
 
+    Private Shared ReadOnly panelFill As Color = Color.FromArgb(21, 26, 31)
+    Private Shared ReadOnly insetFill As Color = Color.FromArgb(13, 17, 20)
+    Private Shared ReadOnly frameLine As Color = Color.FromArgb(64, 73, 79)
+    Private Shared ReadOnly buttonFill As Color = Color.FromArgb(32, 40, 47)
+    Private Shared ReadOnly selectionFill As Color = Color.FromArgb(48, 60, 66)
+    Private Shared ReadOnly textInk As Color = Color.FromArgb(235, 231, 220)
+    Private Shared ReadOnly accentInk As Color = Color.FromArgb(212, 188, 128)
+
+    Private Sub ApplyGameAppearance()
+        ApplyButtonAppearance(Me)
+        For Each heading In {lblNameTitle, lblStats, lblInventory}
+            heading.BackColor = panelFill
+            heading.ForeColor = accentInk
+        Next
+        For Each statusPanel In {pnlStats, pnlMeter}
+            statusPanel.BackgroundImage = Nothing
+            statusPanel.BackColor = insetFill
+        Next
+        For Each list In {lstLog, lstInventory}
+            list.BackColor = insetFill
+            list.ForeColor = textInk
+            list.BorderStyle = BorderStyle.None
+        Next
+
+        AddHandler picStart.VisibleChanged, Sub() GameplaySurface.Invalidate()
+    End Sub
+
+    Private Shared Sub ApplyButtonAppearance(container As Control)
+        For Each child As Control In container.Controls
+            Dim button = TryCast(child, Button)
+            ' Replace the default white chrome. Keep buttons with gameplay-specific colors.
+            If button IsNot Nothing AndAlso button.BackColor = SystemColors.Window Then StyleButton(button)
+            ApplyButtonAppearance(child)
+        Next
+    End Sub
+
+    Private Shared Sub StyleButton(button As Button)
+        button.UseVisualStyleBackColor = False
+        button.FlatStyle = FlatStyle.Flat
+        button.BackColor = buttonFill
+        button.ForeColor = textInk
+        button.FlatAppearance.BorderColor = frameLine
+        button.FlatAppearance.MouseOverBackColor = selectionFill
+        button.FlatAppearance.MouseDownBackColor = insetFill
+        AddHandler button.Paint, AddressOf PaintDisabledButton
+    End Sub
+
+    Private Shared Sub PaintDisabledButton(sender As Object, e As PaintEventArgs)
+        Dim button = DirectCast(sender, Button)
+        If button.Enabled Then Return
+
+        ' WinForms uses a very dark system text color on disabled flat buttons.
+        ' Repaint their interior so disabled actions are muted but still readable.
+        Dim interior = Rectangle.Inflate(button.ClientRectangle, -1, -1)
+        Using fill As New SolidBrush(insetFill)
+            e.Graphics.FillRectangle(fill, interior)
+        End Using
+        TextRenderer.DrawText(e.Graphics, button.Text, button.Font, interior, Color.FromArgb(153, 160, 160),
+                              TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter Or
+                              TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix)
+    End Sub
+
+    Private Sub PaintGameRegions(sender As Object, e As PaintEventArgs) Handles Me.Paint
+        If picStart.Visible OrElse sender IsNot GameplaySurface Then Return
+
+        ' Draw around the controls at their current scale. The map itself stays black
+        ' beyond explored tiles, and the background never intercepts mouse input.
+        Dim sidebar = Rectangle.FromLTRB(lblNameTitle.Left - 8, lblNameTitle.Top - 5,
+                                          Math.Max(pnlMeter.Right, lstInventory.Right) + 5,
+                                          Math.Max(btnIns.Bottom, btnUse.Bottom) + 5)
+        Dim mapFrame = Rectangle.Inflate(picBoard.Bounds, 2, 2)
+        Dim logFrame = Rectangle.Inflate(lstLog.Bounds, 3, 3)
+        Using fill As New SolidBrush(panelFill), line As New Pen(frameLine)
+            e.Graphics.FillRectangle(fill, sidebar)
+            e.Graphics.FillRectangle(fill, logFrame)
+            e.Graphics.DrawRectangle(line, sidebar)
+            e.Graphics.DrawRectangle(line, mapFrame)
+            e.Graphics.DrawRectangle(line, logFrame)
+        End Using
+    End Sub
+
     Private ReadOnly Property GameplaySurface As Control
         Get
             If fullscreenSurface IsNot Nothing Then Return fullscreenSurface
@@ -50,6 +131,7 @@ Partial Public Class Game
                 windowedBorder = FormBorderStyle
                 windowedScreenSize = screenSize
                 fullscreenSurface = New Panel With {.Name = "FullscreenGameSurface", .BackColor = BackColor}
+                AddHandler fullscreenSurface.Paint, AddressOf PaintGameRegions
                 fullscreenSurface.Size = windowedClientSize
                 fullscreenSurface.Controls.AddRange(gameControls)
                 Me.Controls.Add(fullscreenSurface)
@@ -145,11 +227,12 @@ Partial Public Class Game
         Dim previousFocus = ActiveControl
         Dim background = GameplaySurface.Controls.Cast(Of Control)().Where(Function(c) c.Enabled).ToArray()
         Dim finished As Boolean
-        Using frame As New Panel With {.Name = "GameMenuFrame", .Visible = False, .BackColor = Color.Black, .ForeColor = Color.White, .BorderStyle = BorderStyle.FixedSingle}
-            Dim title As New Label With {.Dock = DockStyle.Top, .Height = 32, .TextAlign = ContentAlignment.MiddleLeft, .Padding = New Padding(6, 0, 0, 0)}
+        Using frame As New Panel With {.Name = "GameMenuFrame", .Visible = False, .BackColor = panelFill, .ForeColor = textInk, .BorderStyle = BorderStyle.FixedSingle}
+            Dim title As New Label With {.Dock = DockStyle.Top, .Height = 32, .TextAlign = ContentAlignment.MiddleLeft, .ForeColor = accentInk, .Padding = New Padding(6, 0, 0, 0)}
             Dim closeButton As New Button With {.Text = "Close", .Dock = DockStyle.Right, .Width = 72, .FlatStyle = FlatStyle.Flat}
             Dim body As New Panel With {.Dock = DockStyle.Fill}
             Dim footer As New FlowLayoutPanel With {.Dock = DockStyle.Bottom, .FlowDirection = FlowDirection.RightToLeft, .WrapContents = False, .Height = 0, .Visible = False}
+            StyleButton(closeButton)
             title.Controls.Add(closeButton)
             frame.Controls.Add(body)
             frame.Controls.Add(footer)
@@ -200,6 +283,8 @@ Partial Public Class Game
                 If bindings IsNot Nothing Then
                     Dim save = bindings.Button1
                     Dim cancel As New Button With {.Text = "Cancel", .Size = save.Size, .FlatStyle = save.FlatStyle, .Font = save.Font}
+                    StyleButton(cancel)
+                    StyleButton(save)
                     AddHandler cancel.Click, Sub() menu.Close()
                     footer.Height = save.Height + save.Margin.Vertical
                     footer.Controls.Add(cancel)

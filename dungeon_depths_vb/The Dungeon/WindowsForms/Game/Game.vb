@@ -227,6 +227,7 @@ Public Class Game
         iWidth = CInt(Size.Width)
 
         Game_Resize()
+        ApplyGameAppearance()
 
         loadCKeys()
         imagesWorker = New BackgroundWorker
@@ -3773,7 +3774,7 @@ Public Class Game
         Dim textColor As Color = list.ForeColor
 
         If isSelected Then
-            Using background As New SolidBrush(list.BackColor)
+            Using background As New SolidBrush(selectionFill)
                 e.Graphics.FillRectangle(background, e.Bounds)
             End Using
             If Not isHeading Then textColor = Color.Gold
