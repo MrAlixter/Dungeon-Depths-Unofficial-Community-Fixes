@@ -2,6 +2,46 @@
 
 Partial Public Class Game
     Private openMenu As Form
+    Private closeMenuKey As Keys = Keys.Escape
+
+    ' Run before child controls handle the keystroke, but only for this menu.
+    Private Class MenuShortcuts
+        Implements IMessageFilter
+
+        Private ReadOnly frame As Panel
+        Private ReadOnly menu As Form
+        Private ReadOnly closeKey As Keys
+
+        Public Sub New(frame As Panel, menu As Form, closeKey As Keys)
+            Me.frame = frame
+            Me.menu = menu
+            Me.closeKey = closeKey
+        End Sub
+
+        Public Function PreFilterMessage(ByRef message As Message) As Boolean Implements IMessageFilter.PreFilterMessage
+            Const WM_KEYDOWN As Integer = &H100
+            If message.Msg <> WM_KEYDOWN OrElse closeKey = Keys.None OrElse
+                (CType(message.WParam.ToInt32(), Keys) Or Control.ModifierKeys) <> closeKey Then Return False
+
+            Dim source = Control.FromChildHandle(message.HWnd)
+            Dim target = source
+            While target IsNot Nothing AndAlso target IsNot frame
+                target = target.Parent
+            End While
+            If target Is Nothing Then Return False
+
+            ' Binding fields capture the shortcut itself. Keep editing keys such as
+            ' Backspace and letters available in other menus' text fields.
+            If TypeOf source Is TextBoxBase AndAlso
+                (TypeOf menu Is Global.DungeonDepths.Controls OrElse closeKey <> Keys.Escape) Then Return False
+            Dim combo = TryCast(source, ComboBox)
+            If combo IsNot Nothing AndAlso (combo.DroppedDown OrElse
+                (combo.DropDownStyle <> ComboBoxStyle.DropDownList AndAlso closeKey <> Keys.Escape)) Then Return False
+
+            If (message.LParam.ToInt64() And &H40000000L) = 0 Then menu.Close()
+            Return True
+        End Function
+    End Class
 
     ' Wait for UI input without polling. The caller resumes after the embedded menu closes.
     <DllImport("user32.dll")>
@@ -45,8 +85,10 @@ Partial Public Class Game
                     End If
                     frame.SetBounds((available.Width - width) \ 2, (available.Height - height) \ 2, width, height)
                 End Sub
+            Dim shortcuts As New MenuShortcuts(frame, menu, closeMenuKey)
             openMenu = menu
             Try
+                Application.AddMessageFilter(shortcuts)
                 For Each control In background
                     control.Enabled = False
                 Next
@@ -80,6 +122,7 @@ Partial Public Class Game
                     If Not finished AndAlso Not Me.IsDisposed AndAlso Not menu.IsDisposed Then WaitMessage()
                 Loop
             Finally
+                Application.RemoveMessageFilter(shortcuts)
                 RemoveHandler menu.FormClosing, closing
                 RemoveHandler menu.SizeChanged, fit
                 RemoveHandler Me.ClientSizeChanged, fit

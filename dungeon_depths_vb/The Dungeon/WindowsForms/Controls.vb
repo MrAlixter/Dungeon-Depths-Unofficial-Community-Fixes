@@ -14,6 +14,7 @@ Public Class Controls
         For i = 0 To Me.Controls.count - 1
             If Me.Controls(i).GetType Is GetType(TextBox) And Not Me.Controls(i).Name.Contains("Selection") Then
                 AddHandler Me.Controls(i).KeyDown, AddressOf txtChanged
+                AddHandler DirectCast(Me.Controls(i), TextBox).PreviewKeyDown, AddressOf previewBindingKey
                 AddHandler Me.Controls(i).Click, AddressOf txt_Click
                 keys.Add(Me.Controls(i))
                 Me.Controls(i).Text = bindings(keys.Count - 1)
@@ -49,6 +50,10 @@ Public Class Controls
     End Sub
     Private Sub Button2_Click(sender As Object, e As EventArgs)
         Me.Close()
+    End Sub
+
+    Private Sub previewBindingKey(sender As Object, e As PreviewKeyDownEventArgs)
+        If e.KeyCode = System.Windows.Forms.Keys.Escape Then e.IsInputKey = True
     End Sub
 
     Function parseKey(ByVal k As String) As String
@@ -121,8 +126,8 @@ Public Class Controls
             Case "NumPad0"
                 Return "NumPad0"
                 '----------------------------------------'
-            Case "Back"
-                Return "Back"
+            Case "Back", "Escape"
+                Return k
                 '----------------------------------------'
             Case "D1"
                 Return "D1"
@@ -178,16 +183,18 @@ End Class
 Friend Class ControlBindings
     Public Shared Function DefaultNames() As String()
         Return {"OemQuestion", "N", "Y", "M", "OemQuotes", "L", "K", "J", "P", "U", "Q",
-                "B", "V", "C", "Z", "X", "T", "OemSemicolon", "D", "A", "S", "W"}
+                "B", "V", "C", "Z", "X", "T", "OemSemicolon", "D", "A", "S", "W", "Escape"}
     End Function
 
     Public Shared Function TryParse(names As String(), ByRef parsed As List(Of Keys), ByRef duplicate As String) As Boolean
         parsed = New List(Of Keys)
         duplicate = Nothing
         If names.Length <> DefaultNames().Length Then Return False
-        For Each binding In names
+        For i As Integer = 0 To names.Length - 1
+            Dim binding = names(i)
             Dim key As Keys
-            If Not [Enum].TryParse(binding, True, key) OrElse key = Keys.None OrElse
+            If Not [Enum].TryParse(binding, True, key) OrElse
+                (key = Keys.None AndAlso i <> names.Length - 1) OrElse
                 Not [Enum].IsDefined(GetType(Keys), key) Then Return False
             If parsed.Contains(key) Then
                 duplicate = binding
@@ -203,6 +210,13 @@ Friend Class ControlBindings
             Dim names = File.ReadAllLines("configs.ave")
             Dim parsed As List(Of Keys) = Nothing
             Dim duplicate As String = Nothing
+            ' Older files have only the 22 gameplay keys. Preserve their order.
+            If names.Length = DefaultNames().Length - 1 Then
+                names = names.Concat({"None"}).ToArray()
+                If TryParse(names, parsed, duplicate) AndAlso Not parsed.Contains(Keys.Escape) Then
+                    names(names.Length - 1) = "Escape"
+                End If
+            End If
             If TryParse(names, parsed, duplicate) Then Return names
         Catch ex As IOException
         Catch ex As UnauthorizedAccessException

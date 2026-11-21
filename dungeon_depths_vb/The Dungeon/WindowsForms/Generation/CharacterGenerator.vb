@@ -8,7 +8,7 @@
     Private Shared default_img_lib As ImageCollection
 
     '| - MISC. VARIABLES - |
-    Public quit_early As Boolean = False
+    Public quit_early As Boolean = True
 
     '| - CONSTRUCTORS - |
     Shared Sub New()
@@ -19,7 +19,7 @@
     '| - EVENT HANDLERS -|
     Private Sub CharacterGenerator_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         DDUtils.resizeForm(Me)
-        Me.CenterToParent()
+        If Me.TopLevel Then Me.CenterToParent()
 
         btnBody_Click(sender, e)
 
@@ -32,6 +32,8 @@
         getPresets()
     End Sub
     Private Sub CharacterGenerator_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
+        If quit_early Then Return
+
         'set the player's image, name, and class
         setPlayerPortrait(Game.player1)
         Game.player1.setName(DDUtils.sanitizeString(txtName.Text))
@@ -85,7 +87,8 @@
 
     '| - BUTTON HANDLERS - |
     Private Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click
-        'closes the form, finalizing the player's character choices
+        ' Only confirmation commits the character or saves a preset.
+        quit_early = False
         Me.Close()
     End Sub
     Private Sub btnBack_Click(sender As Object, e As EventArgs) Handles btnBack.Click

@@ -308,10 +308,12 @@ Public Class Game
             chargen.picPort.Visible = False
             chargen.pnlBody.Visible = False
         End If
-        chargen.ShowDialog()
+        ShowGameMenu(chargen)
 
         player1.solFlag = False
-        If chargen.quit_early Then
+        Dim cancelled = chargen.quit_early
+        chargen.Dispose()
+        If cancelled Then
             btnS.Visible = True
             btnL.Visible = True
             btnControls.Visible = True
@@ -319,8 +321,6 @@ Public Class Game
             btnAbout.Visible = True
             Exit Sub
         End If
-
-        chargen.Dispose()
 
         '| -- Dungeon Set Up -- |
         If Not mDun Is Nothing Then
@@ -414,6 +414,8 @@ Public Class Game
         Dim parsed As List(Of Keys) = Nothing
         Dim duplicate As String = Nothing
         ControlBindings.TryParse(ControlBindings.ReadNames(), parsed, duplicate)
+        closeMenuKey = parsed(parsed.Count - 1)
+        parsed.RemoveAt(parsed.Count - 1)
         parsed.Reverse()
         cKeys = parsed
     End Sub

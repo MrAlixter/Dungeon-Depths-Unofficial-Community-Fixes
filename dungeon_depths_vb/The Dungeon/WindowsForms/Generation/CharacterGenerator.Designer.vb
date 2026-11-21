@@ -446,7 +446,7 @@ Partial Class CharacterGenerator
         Me.Icon = CType(resources.GetObject("$this.Icon"), System.Drawing.Icon)
         Me.MaximizeBox = False
         Me.Name = "CharacterGenerator"
-        Me.Text = " "
+        Me.Text = "Create Character"
         CType(Me.picPort, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
         Me.PerformLayout()

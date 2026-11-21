@@ -90,6 +90,8 @@ Partial Class Controls
         Me.Label32 = New System.Windows.Forms.Label()
         Me.txtSelectionKey1 = New System.Windows.Forms.TextBox()
         Me.Label33 = New System.Windows.Forms.Label()
+        Me.txtCloseMenu = New System.Windows.Forms.TextBox()
+        Me.lblCloseMenu = New System.Windows.Forms.Label()
         Me.SuspendLayout()
         '
         'Button1
@@ -841,6 +843,28 @@ Partial Class Controls
         Me.Label33.TabIndex = 47
         Me.Label33.Text = "Selection 1 -----"
         '
+        'txtCloseMenu
+        '
+        Me.txtCloseMenu.BackColor = System.Drawing.Color.Black
+        Me.txtCloseMenu.Cursor = System.Windows.Forms.Cursors.IBeam
+        Me.txtCloseMenu.Font = New System.Drawing.Font("Consolas", 8.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtCloseMenu.ForeColor = System.Drawing.Color.White
+        Me.txtCloseMenu.Location = New System.Drawing.Point(173, 586)
+        Me.txtCloseMenu.MaxLength = 1
+        Me.txtCloseMenu.Name = "txtCloseMenu"
+        Me.txtCloseMenu.Size = New System.Drawing.Size(129, 20)
+        Me.txtCloseMenu.TabIndex = 44
+        '
+        'lblCloseMenu
+        '
+        Me.lblCloseMenu.Font = New System.Drawing.Font("Consolas", 10.0!)
+        Me.lblCloseMenu.ForeColor = System.Drawing.Color.White
+        Me.lblCloseMenu.Location = New System.Drawing.Point(13, 587)
+        Me.lblCloseMenu.Name = "lblCloseMenu"
+        Me.lblCloseMenu.Size = New System.Drawing.Size(144, 17)
+        Me.lblCloseMenu.TabIndex = 43
+        Me.lblCloseMenu.Text = "Close Menu ------"
+        '
         'Controls
         '
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Inherit
@@ -912,6 +936,8 @@ Partial Class Controls
         Me.Controls.Add(Me.Label2)
         Me.Controls.Add(Me.txtUp)
         Me.Controls.Add(Me.Label1)
+        Me.Controls.Add(Me.txtCloseMenu)
+        Me.Controls.Add(Me.lblCloseMenu)
         Me.Controls.Add(Me.Button1)
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow
         Me.Icon = CType(resources.GetObject("$this.Icon"), System.Drawing.Icon)
@@ -921,6 +947,8 @@ Partial Class Controls
         Me.PerformLayout()
 
     End Sub
+    Friend WithEvents txtCloseMenu As System.Windows.Forms.TextBox
+    Friend WithEvents lblCloseMenu As System.Windows.Forms.Label
     Friend WithEvents Button1 As System.Windows.Forms.Button
     Friend WithEvents Label1 As System.Windows.Forms.Label
     Friend WithEvents txtUp As System.Windows.Forms.TextBox
