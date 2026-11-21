@@ -129,7 +129,7 @@
         If inv Is Nothing Then inv = New Inventory()
 
         Dim menu = ThistleMenuV3
-        menu.ShowDialog()
+        Game.ShowGameMenu(menu)
         'If Game.floor_4_starting_inv.count > 0 Then
         '    menu.txtDesc.Text = """Woah..."" says the fairy, ""We doin' some fraud today?"""
         'End If

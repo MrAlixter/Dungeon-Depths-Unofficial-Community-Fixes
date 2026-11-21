@@ -145,7 +145,7 @@ Public Class Settings
 
         'scale to the screen size
         DDUtils.resizeForm(Me)
-        Me.CenterToParent()
+        If Me.TopLevel Then Me.CenterToParent()
 
         If Game.btnSettings.Visible Then cboxScreenSize.Enabled = True Else cboxScreenSize.Enabled = False
 
@@ -203,7 +203,7 @@ Public Class Settings
             btnSettingsOK.Location = New Point(185 * (CDbl(Me.Width) / CDbl(compressed_X)), btnSettingsOK.Location.Y)
         End If
 
-        Me.CenterToParent()
+        If Me.TopLevel Then Me.CenterToParent()
     End Sub
     Private Sub createSpawnRatePanel(ByVal m_name As String, ByVal m_ind As mInd, ByVal index As Integer)
         Dim r As Double = CDbl(Me.Width) / CDbl(expanded_X)

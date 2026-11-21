@@ -634,6 +634,7 @@
     <Compile Include="Items\Usable\Vials\VialOfPotVenom.vb" />
     <Compile Include="Util\QuestList.vb" />
     <Compile Include="Util\TFList.vb" />
+    <Compile Include="WindowsForms\Game\GameMenus.vb" />
     <Compile Include="Util\DDUtils.vb" />
     <Compile Include="Entities\Entity.vb" />
     <Compile Include="Entities\NPC\Hostile\Bosses\ExplorerBoss.vb" />

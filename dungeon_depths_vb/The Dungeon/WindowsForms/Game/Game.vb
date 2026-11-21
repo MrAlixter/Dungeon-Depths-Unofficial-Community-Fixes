@@ -270,6 +270,11 @@ Public Class Game
         End Select
     End Sub
     Private Sub Game_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
+        If openMenu IsNot Nothing AndAlso e.CloseReason = CloseReason.UserClosing Then
+            e.Cancel = True
+            openMenu.Close()
+            Return
+        End If
         If Not compOOT And Not compDP And Not compWSMecha Then Exit Sub
 
         Dim w As StreamWriter
@@ -335,7 +340,7 @@ Public Class Game
     Sub makeNewDungeon()
         seed = mFloor.genRNDLVLCode
         Dim genSet As New GeneratorSettings(seed)
-        genSet.ShowDialog()
+        ShowGameMenu(genSet)
         seed = genSet.txtSeed.Text
         mBoardWidth = genSet.boxWidth.Value
         mBoardHeight = genSet.boxHeight.Value
@@ -1845,6 +1850,7 @@ Public Class Game
         Return False
     End Function
     Protected Overrides Function ProcessCmdKey(ByRef msg As System.Windows.Forms.Message, ByVal keyData As System.Windows.Forms.Keys) As Boolean
+        If openMenu IsNot Nothing Then Return False
         Try
             'processCmdKey is a leftover from an earlier version, and may not be needed anymore
             Const WM_KEYDOWN As Integer = &H100
@@ -3024,16 +3030,16 @@ Public Class Game
         End If
 
         'Dim s As Shop = New Shop
-        Dim s As ShopV3 = New ShopV3
-        s.ShowDialog()
-        s.Dispose()
+        shopMenu = New ShopV3
+        ShowGameMenu(shopMenu)
+        shopMenu.Dispose()
     End Sub
     Private Sub btnShop_Click(sender As Object, e As EventArgs) Handles btnShop.Click
         doLblEventOnClose()
         closeLblEvent()
         'Dim s As Shop = New Shop
         shopMenu = New ShopV3
-        shopMenu.ShowDialog()
+        ShowGameMenu(shopMenu)
         shopMenu.Dispose()
     End Sub
     '| -- Equip -- |
@@ -4069,7 +4075,7 @@ Public Class Game
     End Sub
     Private Sub btnControls_Click(sender As Object, e As EventArgs) Handles btnControls.Click
         Dim f6 As Controls = New Controls
-        f6.ShowDialog()
+        ShowGameMenu(f6)
         f6.Dispose()
         loadCKeys()
     End Sub
@@ -4077,7 +4083,7 @@ Public Class Game
         Dim ss = screenSize.ToString
 
         Dim s As Settings = New Settings
-        s.ShowDialog()
+        ShowGameMenu(s)
         s.Dispose()
 
         If Not ss.Equals(screenSize) And Not ss.Equals("Large") Then
@@ -4087,7 +4093,7 @@ Public Class Game
     End Sub
     Private Sub btnAbout_Click(sender As Object, e As EventArgs) Handles btnAbout.Click
         Dim ab1 As About = New About
-        ab1.ShowDialog()
+        ShowGameMenu(ab1)
         ab1.Dispose()
     End Sub
     Private Sub btnEditGender_Click(sender As Object, e As EventArgs) Handles btnEditGender.Click
@@ -4097,7 +4103,7 @@ Public Class Game
     End Sub
     Private Sub SettingsToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles SettingsToolStripMenuItem.Click
         Dim s As Settings = New Settings
-        s.ShowDialog()
+        ShowGameMenu(s)
         s.Dispose()
     End Sub
 
@@ -4128,7 +4134,7 @@ Public Class Game
     End Sub
     Private Sub InfoToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles InfoToolStripMenuItem.Click
         Dim ab1 As About = New About
-        ab1.ShowDialog()
+        ShowGameMenu(ab1)
         ab1.Dispose()
     End Sub
     Private Sub DebugToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles DebugToolStripMenuItem1.Click
@@ -4145,7 +4151,7 @@ Public Class Game
     End Sub
     Private Sub HelpToolStripMenuItem1_Click(sender As Object, e As EventArgs) Handles HelpToolStripMenuItem1.Click
         Dim f6 As Controls = New Controls
-        f6.ShowDialog()
+        ShowGameMenu(f6)
         f6.Dispose()
         loadCKeys()
     End Sub

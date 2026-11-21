@@ -507,7 +507,12 @@ Public MustInherit Class ShopNPC
     End Function
 
     Public Overridable Function postPurchaseDialog(ByRef p As Player) As String
-        If Game.picNPC.BackgroundImage.Equals(local_img(LocalImgInd.doll)) Then Return dollPostPurchaseDialog(p)
+        Dim portrait = Game.picNPC.BackgroundImage
+        Dim dollPortrait As Image = Nothing
+        If portrait IsNot Nothing AndAlso local_img IsNot Nothing AndAlso
+           local_img.TryGetValue(LocalImgInd.doll, dollPortrait) AndAlso portrait Is dollPortrait Then
+            Return dollPostPurchaseDialog(p)
+        End If
 
         Select Case img_index
             Case LocalImgInd.frog
