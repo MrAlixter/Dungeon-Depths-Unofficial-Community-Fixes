@@ -34,9 +34,9 @@
         If 1 = 1 Then Game.lblEvent.Text = out Else Game.lblEvent.Text = vbCrLf & "---------------------------------------------------------------------------" & vbCrLf & out
         Game.lblEvent.BringToFront()
 
-        Dim x = (265 * (Game.Size.Width / 688)) - (Game.lblEvent.Size.Width / 2)
+        Dim x = (265 * (Game.GameplaySize.Width / 688)) - (Game.lblEvent.Size.Width / 2)
         If x < 20 Then x = 20
-        Game.lblEvent.Location = New Point(x, (65 * (Game.Size.Width / 688)))
+        Game.lblEvent.Location = New Point(x, (65 * (Game.GameplaySize.Width / 688)))
         Game.lblEvent.Visible = True
         If Not effect Is Nothing Then lblEventOnClose = effect
         Game.player1.canMoveFlag = False
@@ -59,9 +59,9 @@
         Game.lblEvent.Text = out
         Game.lblEvent.BringToFront()
 
-        Dim x = (265 * (Game.Size.Width / 688)) - (Game.lblEvent.Size.Width / 2)
+        Dim x = (265 * (Game.GameplaySize.Width / 688)) - (Game.lblEvent.Size.Width / 2)
         If x < 20 Then x = 20
-        Game.lblEvent.Location = New Point(x, (65 * (Game.Size.Width / 688)))
+        Game.lblEvent.Location = New Point(x, (65 * (Game.GameplaySize.Width / 688)))
 
         Game.lblEvent.Visible = True
         Game.player1.canMoveFlag = False
@@ -88,7 +88,7 @@
         eventDialogBox.push(s, onClose)
 
         Game.pnlEvent.BringToFront()
-        Game.pnlEvent.Location = New Point((15 * (Game.Size.Width / 688)), (33 * (Game.Size.Width / 688)))
+        Game.pnlEvent.Location = New Point((15 * (Game.GameplaySize.Width / 688)), (33 * (Game.GameplaySize.Width / 688)))
         Game.pnlEvent.Visible = True
         Game.player1.canMoveFlag = False
         If Not onClose Is Nothing Then lblEventOnClose = onClose
@@ -137,7 +137,7 @@
 
         Game.lblEvent.Text = out
         If Not effect Is Nothing Then lblEventOnClose = effect
-        Game.lblEvent.Location = New Point(150 * Game.Size.Width / 688, 120 * Game.Size.Width / 688)
+        Game.lblEvent.Location = New Point(150 * Game.GameplaySize.Width / 688, 120 * Game.GameplaySize.Width / 688)
         Game.lblEvent.Visible = True
         Game.picNPC.Visible = True
     End Sub
@@ -181,7 +181,7 @@
         Game.txtNoteEvent.Text = s
 
         Game.pnlEvent.BringToFront()
-        Game.pnlEvent.Location = New Point((15 * (Game.Size.Width / 688)), (33 * (Game.Size.Width / 688)))
+        Game.pnlEvent.Location = New Point((15 * (Game.GameplaySize.Width / 688)), (33 * (Game.GameplaySize.Width / 688)))
         Game.pnlEvent.Visible = True
 
         Game.txtNoteEvent.Font = New Font("Segoe Print", 14)

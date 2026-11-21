@@ -131,14 +131,6 @@
         resizeForm(form, form.Height, form.Width)
     End Sub
     Public Shared Sub resizeForm(ByRef form As Form, ByVal sHeight As Integer, ByVal sWidth As Integer)
-        If Game.screenSize = "Maximized" Then
-            Game.FormBorderStyle = Windows.Forms.FormBorderStyle.None
-            Game.WindowState = FormWindowState.Maximized
-        ElseIf Game.FormBorderStyle = Windows.Forms.FormBorderStyle.None Then
-            Game.FormBorderStyle = Windows.Forms.FormBorderStyle.FixedSingle
-            Game.WindowState = FormWindowState.Normal
-        End If
-
         'scale to the screen size
         Dim newSize As Size = New Size(sWidth, sHeight)
         If Game.screenSize = "Small" Then
@@ -147,11 +139,6 @@
             newSize = New Size(sWidth * 0.9, sHeight * 0.9)
         ElseIf Game.screenSize = "XLarge" Then
             newSize = New Size(sWidth * 1.32, sHeight * 1.32)
-        ElseIf Game.screenSize = "Maximized" And form.Equals(Game) Then
-            newSize = My.Computer.Screen.Bounds.Size
-        ElseIf Game.screenSize = "Maximized" And Not form.Equals(Game) Then
-            Dim r = Game.Height / Game.iHeight
-            newSize = New Size(sWidth * r, sHeight * r)
         ElseIf Game.screenSize = "Fit-to-Screen" Then
             Dim r = Math.Min((My.Computer.Screen.Bounds.Size.Height - 50) / Game.iHeight, (My.Computer.Screen.Bounds.Size.Width - 50) / Game.iWidth)
             newSize = New Size(sWidth * r, sHeight * r)
@@ -161,8 +148,6 @@
 
         Dim RW As Double = (newSize.Width - sWidth) / sWidth ' Ratio change of width
         Dim RH As Double = (newSize.Height - sHeight) / sHeight ' Ratio change of height
-
-        If Game.screenSize = "Maximized" Then RW = RH
 
         For Each ctrl In form.Controls
             resizeControl(ctrl, RW, RH, newSize.Width / sWidth)

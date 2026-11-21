@@ -52,7 +52,7 @@ Public Class Game
                 .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
                 .ForeColor = Color.White,
                 .Padding = New Padding(14, 9, 14, 9)}
-            Me.Controls.Add(quickSaveNotice)
+            GameplaySurface.Controls.Add(quickSaveNotice)
             If components Is Nothing Then components = New System.ComponentModel.Container()
             quickSaveTimer = New System.Windows.Forms.Timer(components) With {.Interval = 4500}
             AddHandler quickSaveTimer.Tick, Sub(sender As Object, e As EventArgs)
@@ -63,7 +63,7 @@ Public Class Game
         quickSaveTimer.Stop()
         quickSaveNotice.Text = message
         quickSaveNotice.BackColor = If(success, Color.DarkGreen, Color.DarkRed)
-        quickSaveNotice.Location = New Point(Math.Max(8, (ClientSize.Width - quickSaveNotice.Width) \ 2), 36)
+        quickSaveNotice.Location = New Point(Math.Max(8, (GameplaySurface.ClientSize.Width - quickSaveNotice.Width) \ 2), 36)
         quickSaveNotice.Visible = True
         quickSaveNotice.BringToFront()
         quickSaveTimer.Start()
@@ -434,8 +434,8 @@ Public Class Game
         'newBoard creates a new representation of the board.
         player1.setPlayerImage()
         Dim Margin As Integer = 3
-        Dim XSize As Double = 23 * (CDbl(Me.Size.Width) / iWidth)
-        Dim YSize As Double = 23 * (CDbl(Me.Size.Height) / iHeight)
+        Dim XSize As Double = 23 * (CDbl(GameplaySize.Width) / iWidth)
+        Dim YSize As Double = 23 * (CDbl(GameplaySize.Height) / iHeight)
 
         'create all of  the board lables dynamacly at runtime
         Dim viewWidth = 23
@@ -460,7 +460,7 @@ Public Class Game
                 newPicture.Location = New Point(50 + x * (XSize * 1.233), 75 + y * (YSize * 1.233))
                 newPicture.Visible = True
                 'newPicture.BorderStyle = BorderStyle.FixedSingle
-                Me.Controls.Add(newPicture)
+                GameplaySurface.Controls.Add(newPicture)
                 mPics(y, x) = newPicture
             Next
         Next
@@ -575,7 +575,7 @@ Public Class Game
     End Sub
     Private Function getTileSize() As Integer
         If tile_size < 1 Then
-            Dim s As Integer = Int(30 * (CSng(Me.Size.Width) / iWidth))
+            Dim s As Integer = Int(30 * (CSng(GameplaySize.Width) / iWidth))
 
             tile_size = DDUtils.getClosest(s, DDConst.TILE_SIZES)
         End If
@@ -584,14 +584,14 @@ Public Class Game
     End Function
     Private Function getViewHeight() As Integer
         If view_height < 1 Then
-            view_height = Math.Floor((450 * (CSng(Me.Size.Height) / iHeight)) / getTileSize())
+            view_height = Math.Floor((450 * (CSng(GameplaySize.Height) / iHeight)) / getTileSize())
         End If
 
         Return view_height
     End Function
     Private Function getViewWidth() As Integer
         If view_width < 1 Then
-            view_width = Math.Floor((690 * (CSng(Me.Size.Width) / iWidth)) / getTileSize())
+            view_width = Math.Floor((690 * (CSng(GameplaySize.Width) / iWidth)) / getTileSize())
         End If
 
         Return view_width
@@ -1835,23 +1835,12 @@ Public Class Game
             Case Keys.Right
                 player1.moveRight()
                 randomEvents()
-            Case Keys.Escape
-                If screenSize.Equals("Maximized") Then
-                    screenSize = "Large"
-                    MaximizeBox = True
-                    Size = New Size(iWidth, iHeight)
-                    Me.WindowState = FormWindowState.Normal
-                    DDUtils.resizeForm(Me)
-                    If Not player1 Is Nothing Then player1.UIupdate()
-                    drawBoard()
-                    Me.TopMost = False
-                    Return True
-                End If
         End Select
 
         Return False
     End Function
     Protected Overrides Function ProcessCmdKey(ByRef msg As System.Windows.Forms.Message, ByVal keyData As System.Windows.Forms.Keys) As Boolean
+        If HandleFullscreenShortcut(msg, keyData) Then Return True
         If openMenu IsNot Nothing Then Return False
         Try
             'processCmdKey is a leftover from an earlier version, and may not be needed anymore
@@ -3116,7 +3105,7 @@ Public Class Game
 
             picDescPort.BackgroundImage = pImg
 
-            pnlDescription.Location = New Point((13 * (Me.Size.Width / 688)), (3 * (Me.Size.Width / 688)))
+            pnlDescription.Location = New Point((13 * (GameplaySize.Width / 688)), (3 * (GameplaySize.Width / 688)))
             pnlDescription.Visible = True
         End If
     End Sub
@@ -3681,7 +3670,7 @@ Public Class Game
     End Sub
     'combat pannel
     Sub updatePnlCombat(ByVal p As Player, ByVal t As Entity, Optional turnOverride As Boolean = False)
-        Dim ratio As Double = Me.Size.Width / 1024
+        Dim ratio As Double = GameplaySize.Width / 1024
 
         '|-- Update the turn counter --|
         If (lblTurn.Text.Equals("Turn: " & turn) And Not turnOverride) Or t Is Nothing Then Exit Sub
@@ -4234,7 +4223,7 @@ Public Class Game
         End While
     End Sub
     Private Sub bw_ProgressChanged(ByVal sender As Object, ByVal e As ProgressChangedEventArgs)
-        Dim ratio As Double = Me.Size.Width / 1024
+        Dim ratio As Double = GameplaySize.Width / 1024
         picLoadBar.Size = New Size(((e.ProgressPercentage / 100) * 395) * ratio, 17 * ratio)
     End Sub
     Private Sub bw_RunWorkerCompleted(ByVal sender As Object, ByVal e As RunWorkerCompletedEventArgs)
@@ -4345,6 +4334,7 @@ Public Class Game
         'player1.canMoveFlag = False
     End Sub
     Private Sub Game_Resize()
+        If fullscreenSurface IsNot Nothing Then Return
         DDUtils.resizeForm(Me, iHeight, iWidth)
 
         If Not player1 Is Nothing Then player1.UIupdate()
@@ -4359,8 +4349,8 @@ Public Class Game
         Me.CenterToScreen()
     End Sub
     Private Sub CreateMapAndImages()
-        'Dim XSize As Double = 15.0 * (CDbl(Me.Size.Width) / 688.0)
-        'Dim YSize As Double = 15.0 * (CDbl(Me.Size.Width) / 688.0)
+        'Dim XSize As Double = 15.0 * (CDbl(GameplaySize.Width) / 688.0)
+        'Dim YSize As Double = 15.0 * (CDbl(GameplaySize.Width) / 688.0)
 
         'Dim imgSize As Integer = picTile.BackgroundImage.PhysicalDimension.Height
         'boardPic = New Bitmap(mBoardWidth * imgSize, currFloor.mBoardHeight * imgSize)
@@ -4493,15 +4483,4 @@ Public Class Game
         lstLog.SelectedIndex = -1
     End Sub
 
-    Private Sub Game_SizeChanged(sender As Object, e As EventArgs) Handles Me.SizeChanged
-        If Me.WindowState = FormWindowState.Maximized And Not screenSize = "Maximized" Then
-            screenSize = "Maximized"
-            MaximizeBox = False
-            Size = New Size(iWidth, iHeight)
-            DDUtils.resizeForm(Me)
-            If Not player1 Is Nothing Then player1.UIupdate()
-            Me.TopMost = True
-            drawBoard()
-        End If
-    End Sub
 End Class

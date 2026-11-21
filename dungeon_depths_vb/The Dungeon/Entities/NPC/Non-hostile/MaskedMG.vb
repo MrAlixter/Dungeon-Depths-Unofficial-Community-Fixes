@@ -73,7 +73,7 @@
     Sub badForYou()
         If Game.combat_engaged Then Game.fromCombat()
         Game.picNPC.BackgroundImage = local_img(LocalImgInd.alt2)
-        Game.picNPC.Location = New Point(82 * Game.Size.Width / 1024, 179 * Game.Size.Width / 1024)
+        Game.picNPC.Location = New Point(82 * Game.GameplaySize.Width / 1024, 179 * Game.GameplaySize.Width / 1024)
         Game.picNPC.Visible = True
         If Game.shop_npc_engaged Then Game.hideNPCButtons()
         TextEvent.pushNPCDialog("Woah there, rookie, don't do anything crazy now.  I'm going to give you some space for now, but if you keep pushing me you're gonna regret it...", AddressOf leave)

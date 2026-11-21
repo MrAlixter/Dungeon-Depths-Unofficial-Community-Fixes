@@ -588,7 +588,7 @@
         Game.lblEvent.Text = c
         If Settings.active(setting.textcolors) Then Game.lblEvent.ForeColor = Game.player1.textColor
         Game.lblEvent.BringToFront()
-        Game.lblEvent.Location = New Point((250 * Game.Size.Width / 688) - (Game.lblEvent.Size.Width / 2), 65 * Game.Size.Width / 688)
+        Game.lblEvent.Location = New Point((250 * Game.GameplaySize.Width / 688) - (Game.lblEvent.Size.Width / 2), 65 * Game.GameplaySize.Width / 688)
         Game.lblEvent.Visible = True
     End Sub
 

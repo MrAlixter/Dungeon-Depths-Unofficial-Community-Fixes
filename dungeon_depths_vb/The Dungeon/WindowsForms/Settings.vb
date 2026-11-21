@@ -94,6 +94,7 @@ Public Class Settings
     Private Sub loadSettings()
         Using r As System.IO.StreamReader = IO.File.OpenText("sett.ing")
             ssize = r.ReadLine
+            If ssize = "Maximized" Then ssize = "Fit-to-Screen"
             Game.screenSize = ssize
             For Each setting In settingMap
                 If Not r.EndOfStream Then setting.Value.Checked = r.ReadLine
@@ -157,7 +158,6 @@ Public Class Settings
         cboxScreenSize.Items.Add("Large")
         cboxScreenSize.Items.Add("XLarge")
         cboxScreenSize.Items.Add("Fit-to-Screen")
-        'cboxScreenSize.Items.Add("Maximized")
 
         cboxScreenSize.Text = ssize
     End Sub

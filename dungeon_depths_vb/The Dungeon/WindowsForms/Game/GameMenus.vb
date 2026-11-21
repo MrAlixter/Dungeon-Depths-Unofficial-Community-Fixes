@@ -3,16 +3,103 @@
 Partial Public Class Game
     Private openMenu As Form
     Private closeMenuKey As Keys = Keys.Escape
+    Private fullscreenSurface As Panel
+    Private windowedBounds As Rectangle
+    Private windowedClientSize As Size
+    Private windowedBorder As FormBorderStyle
+    Private windowedScreenSize As String
+
+    Private ReadOnly Property GameplaySurface As Control
+        Get
+            If fullscreenSurface IsNot Nothing Then Return fullscreenSurface
+            Return Me
+        End Get
+    End Property
+
+    ' Game positions are relative to its existing layout, including in fullscreen.
+    Friend ReadOnly Property GameplaySize As Size
+        Get
+            Return If(fullscreenSurface Is Nothing, Me.Size, windowedBounds.Size)
+        End Get
+    End Property
+
+    Private Function HandleFullscreenShortcut(message As Message, keyData As Keys) As Boolean
+        Const WM_KEYDOWN As Integer = &H100
+        Const WM_SYSKEYDOWN As Integer = &H104
+        ' WM_SYSKEYDOWN records whether Alt was down when the message was sent.
+        If message.Msg = WM_SYSKEYDOWN AndAlso (message.LParam.ToInt64() And &H20000000L) <> 0 Then
+            keyData = keyData Or Keys.Alt
+        End If
+        If (message.Msg <> WM_KEYDOWN AndAlso message.Msg <> WM_SYSKEYDOWN) OrElse
+            keyData <> (Keys.Alt Or Keys.Enter) Then Return False
+
+        If (message.LParam.ToInt64() And &H40000000L) = 0 Then ToggleFullscreen()
+        Return True
+    End Function
+
+    Private Sub ToggleFullscreen()
+        Dim focused = ActiveControl
+        Dim menuFrame = Me.Controls("GameMenuFrame")
+        Dim gameControls = GameplaySurface.Controls.Cast(Of Control)().Where(Function(control) control IsNot menuFrame).ToArray()
+        SuspendLayout()
+        Try
+            If fullscreenSurface Is Nothing Then
+                Dim monitorBounds = Screen.FromControl(Me).Bounds
+                windowedBounds = Me.Bounds
+                windowedClientSize = ClientSize
+                windowedBorder = FormBorderStyle
+                windowedScreenSize = screenSize
+                fullscreenSurface = New Panel With {.Name = "FullscreenGameSurface", .BackColor = BackColor}
+                fullscreenSurface.Size = windowedClientSize
+                fullscreenSurface.Controls.AddRange(gameControls)
+                Me.Controls.Add(fullscreenSurface)
+                FormBorderStyle = FormBorderStyle.None
+                Bounds = monitorBounds
+
+                ' Center the current UI. If the monitor is smaller, keep the
+                ' whole layout reachable using scrollbars instead of clipping it.
+                Dim viewportSize As New Size(Math.Min(ClientSize.Width, windowedClientSize.Width),
+                                             Math.Min(ClientSize.Height, windowedClientSize.Height))
+                fullscreenSurface.Bounds = New Rectangle((ClientSize.Width - viewportSize.Width) \ 2,
+                                                         (ClientSize.Height - viewportSize.Height) \ 2,
+                                                         viewportSize.Width, viewportSize.Height)
+                If viewportSize <> windowedClientSize Then
+                    fullscreenSurface.AutoScroll = True
+                    fullscreenSurface.AutoScrollMinSize = windowedClientSize
+                End If
+            Else
+                Dim surface = fullscreenSurface
+                fullscreenSurface = Nothing
+                surface.AutoScrollPosition = Point.Empty
+                Me.Controls.AddRange(gameControls)
+                Me.Controls.Remove(surface)
+                surface.Dispose()
+                FormBorderStyle = windowedBorder
+                Bounds = windowedBounds
+                If screenSize <> windowedScreenSize Then Game_Resize()
+            End If
+        Finally
+            ResumeLayout()
+        End Try
+        ' Changing the border recreates the native window and may reorder its children.
+        For index As Integer = 0 To gameControls.Length - 1
+            GameplaySurface.Controls.SetChildIndex(gameControls(index), index)
+        Next
+        If menuFrame IsNot Nothing Then menuFrame.BringToFront()
+        If focused IsNot Nothing AndAlso focused.CanFocus Then focused.Focus()
+    End Sub
 
     ' Run before child controls handle the keystroke, but only for this menu.
     Private Class MenuShortcuts
         Implements IMessageFilter
 
+        Private ReadOnly gameWindow As Game
         Private ReadOnly frame As Panel
         Private ReadOnly menu As Form
         Private ReadOnly closeKey As Keys
 
-        Public Sub New(frame As Panel, menu As Form, closeKey As Keys)
+        Public Sub New(gameWindow As Game, frame As Panel, menu As Form, closeKey As Keys)
+            Me.gameWindow = gameWindow
             Me.frame = frame
             Me.menu = menu
             Me.closeKey = closeKey
@@ -20,8 +107,8 @@ Partial Public Class Game
 
         Public Function PreFilterMessage(ByRef message As Message) As Boolean Implements IMessageFilter.PreFilterMessage
             Const WM_KEYDOWN As Integer = &H100
-            If message.Msg <> WM_KEYDOWN OrElse closeKey = Keys.None OrElse
-                (CType(message.WParam.ToInt32(), Keys) Or Control.ModifierKeys) <> closeKey Then Return False
+            Const WM_SYSKEYDOWN As Integer = &H104
+            If message.Msg <> WM_KEYDOWN AndAlso message.Msg <> WM_SYSKEYDOWN Then Return False
 
             Dim source = Control.FromChildHandle(message.HWnd)
             Dim target = source
@@ -29,6 +116,10 @@ Partial Public Class Game
                 target = target.Parent
             End While
             If target Is Nothing Then Return False
+
+            Dim keyData = CType(message.WParam.ToInt32(), Keys) Or Control.ModifierKeys
+            If gameWindow.HandleFullscreenShortcut(message, keyData) Then Return True
+            If message.Msg <> WM_KEYDOWN OrElse closeKey = Keys.None OrElse keyData <> closeKey Then Return False
 
             ' Binding fields capture the shortcut itself. Keep editing keys such as
             ' Backspace and letters available in other menus' text fields.
@@ -52,7 +143,7 @@ Partial Public Class Game
         If openMenu IsNot Nothing Then Throw New InvalidOperationException("A game menu is already open.")
 
         Dim previousFocus = ActiveControl
-        Dim background = Me.Controls.Cast(Of Control)().Where(Function(c) c.Enabled).ToArray()
+        Dim background = GameplaySurface.Controls.Cast(Of Control)().Where(Function(c) c.Enabled).ToArray()
         Dim finished As Boolean
         Using frame As New Panel With {.Name = "GameMenuFrame", .Visible = False, .BackColor = Color.Black, .ForeColor = Color.White, .BorderStyle = BorderStyle.FixedSingle}
             Dim title As New Label With {.Dock = DockStyle.Top, .Height = 32, .TextAlign = ContentAlignment.MiddleLeft, .Padding = New Padding(6, 0, 0, 0)}
@@ -85,7 +176,7 @@ Partial Public Class Game
                     End If
                     frame.SetBounds((available.Width - width) \ 2, (available.Height - height) \ 2, width, height)
                 End Sub
-            Dim shortcuts As New MenuShortcuts(frame, menu, closeMenuKey)
+            Dim shortcuts As New MenuShortcuts(Me, frame, menu, closeMenuKey)
             openMenu = menu
             Try
                 Application.AddMessageFilter(shortcuts)

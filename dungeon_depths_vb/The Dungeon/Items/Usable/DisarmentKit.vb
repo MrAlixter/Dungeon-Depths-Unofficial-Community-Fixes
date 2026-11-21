@@ -83,7 +83,7 @@
         s += DDUtils.PAKTC
         Game.lblEvent.Text = s
         Game.lblEvent.BringToFront()
-        Game.lblEvent.Location = New Point((250 * Game.Size.Width / 688) - (Game.lblEvent.Size.Width / 2), 65 * Game.Size.Width / 688)
+        Game.lblEvent.Location = New Point((250 * Game.GameplaySize.Width / 688) - (Game.lblEvent.Size.Width / 2), 65 * Game.GameplaySize.Width / 688)
         Game.lblEvent.Visible = True
         Game.player1.inv.invNeedsUDate = True
     End Sub

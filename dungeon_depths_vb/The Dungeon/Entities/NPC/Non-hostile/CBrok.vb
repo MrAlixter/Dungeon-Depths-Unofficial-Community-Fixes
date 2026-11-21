@@ -66,7 +66,7 @@
     Sub badForYou()
         If Game.combat_engaged Then Game.fromCombat()
         Game.picNPC.BackgroundImage = local_img(LocalImgInd.alt2)
-        Game.picNPC.Location = New Point(82 * Game.Size.Width / 1024, 179 * Game.Size.Width / 1024)
+        Game.picNPC.Location = New Point(82 * Game.GameplaySize.Width / 1024, 179 * Game.GameplaySize.Width / 1024)
         Game.picNPC.Visible = True
         If Game.shop_npc_engaged Then Game.hideNPCButtons()
         TextEvent.pushNPCDialog("So be it.  While I'm not suprised by this betrayal, it's nonetheless disappointing. Your actions will result in nothing but future hardship, and moving forward I hope you get cursed into ȏ̸̞͕ḅ̷̨͠ļ̴̮́í̶̯͒v̵̪̤̓͠í̵̻̩͆o̵̰̼̓n̵͈̄. " & DDUtils.RNRN &
