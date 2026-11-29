@@ -78,6 +78,11 @@ Partial Public Class Game
                               TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix)
     End Sub
 
+    Private Const logFramePadding As Integer = 3
+    Private Function SidebarBottom() As Integer
+        Return Math.Max(btnIns.Bottom, btnUse.Bottom) + 5
+    End Function
+
     Private Sub PaintGameRegions(sender As Object, e As PaintEventArgs) Handles Me.Paint
         If picStart.Visible OrElse sender IsNot GameplaySurface Then Return
 
@@ -85,9 +90,9 @@ Partial Public Class Game
         ' beyond explored tiles, and the background never intercepts mouse input.
         Dim sidebar = Rectangle.FromLTRB(lblNameTitle.Left - 8, lblNameTitle.Top - 5,
                                           Math.Max(pnlMeter.Right, lstInventory.Right) + 5,
-                                          Math.Max(btnIns.Bottom, btnUse.Bottom) + 5)
+                                          SidebarBottom())
         Dim mapFrame = Rectangle.Inflate(picBoard.Bounds, 2, 2)
-        Dim logFrame = Rectangle.Inflate(lstLog.Bounds, 3, 3)
+        Dim logFrame = Rectangle.Inflate(lstLog.Bounds, logFramePadding, logFramePadding)
         Using fill As New SolidBrush(panelFill), line As New Pen(frameLine)
             e.Graphics.FillRectangle(fill, sidebar)
             e.Graphics.FillRectangle(fill, logFrame)
@@ -145,9 +150,10 @@ Partial Public Class Game
 
             RememberBounds(picBoard)
             RememberBounds(lstLog)
+            lstLog.IntegralHeight = False
             view_width = Math.Max(1, (lstLog.Right + extra - picBoard.Left) \ getTileSize())
             picBoard.Width = view_width * getTileSize()
-            lstLog.SetBounds(picBoard.Left, lstLog.Top, picBoard.Width, lstLog.Height)
+            lstLog.SetBounds(picBoard.Left, lstLog.Top, picBoard.Width, SidebarBottom() - logFramePadding - lstLog.Top)
 
             Dim growth = picBoard.Width - pnlCombat.Width
             RememberBounds(pnlCombat)
@@ -168,6 +174,7 @@ Partial Public Class Game
                 item.Left = picBoard.Left + (picBoard.Width * (2 * index + 1) \ 10) - item.Width \ 2
             Next
         Else
+            lstLog.IntegralHeight = True
             For Each entry In originalGameplayBounds
                 entry.Key.Bounds = entry.Value
             Next
