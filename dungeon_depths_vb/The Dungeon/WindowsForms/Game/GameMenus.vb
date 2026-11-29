@@ -37,7 +37,8 @@ Partial Public Class Game
         Next
 
         AddHandler picStart.VisibleChanged, Sub()
-                                               If Not changingFullscreen Then UpdateWideLayout()
+                                               ' Loading and new-game setup draw the board once tile images are ready.
+                                               If Not changingFullscreen Then UpdateWideLayout(redrawBoard:=False)
                                                GameplaySurface.Invalidate()
                                            End Sub
     End Sub
@@ -124,7 +125,7 @@ Partial Public Class Game
         Return True
     End Function
 
-    Private Sub UpdateWideLayout(Optional restore As Boolean = False)
+    Private Sub UpdateWideLayout(Optional restore As Boolean = False, Optional redrawBoard As Boolean = True)
         If fullscreenSurface Is Nothing OrElse fullscreenSurface.AutoScroll Then Return
         Dim extra = Math.Max(0, ClientSize.Width - windowedClientSize.Width)
         Dim expand = Not restore AndAlso Not picStart.Visible AndAlso extra > 0
@@ -176,7 +177,7 @@ Partial Public Class Game
             fullscreenSurface.Left = extra \ 2
         End If
         ReDim viewArray(getViewHeight(), getViewWidth())
-        If currFloor IsNot Nothing AndAlso currFloor.mBoard IsNot Nothing AndAlso Not picStart.Visible Then
+        If redrawBoard AndAlso currFloor IsNot Nothing AndAlso currFloor.mBoard IsNot Nothing AndAlso Not picStart.Visible Then
             zoom()
             drawBoardView()
         End If
