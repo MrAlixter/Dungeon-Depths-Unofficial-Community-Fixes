@@ -4,6 +4,9 @@ Partial Public Class Game
     Private openMenu As Form
     Private closeMenuKey As Keys = Keys.Escape
     Private fullscreenSurface As Panel
+    Private ReadOnly originalGameplayBounds As New Dictionary(Of Control, Rectangle)
+    Private changingFullscreen As Boolean
+
     Private windowedBounds As Rectangle
     Private windowedClientSize As Size
     Private windowedBorder As FormBorderStyle
@@ -33,7 +36,10 @@ Partial Public Class Game
             list.BorderStyle = BorderStyle.None
         Next
 
-        AddHandler picStart.VisibleChanged, Sub() GameplaySurface.Invalidate()
+        AddHandler picStart.VisibleChanged, Sub()
+                                               If Not changingFullscreen Then UpdateWideLayout()
+                                               GameplaySurface.Invalidate()
+                                           End Sub
     End Sub
 
     Private Shared Sub ApplyButtonAppearance(container As Control)
@@ -118,10 +124,73 @@ Partial Public Class Game
         Return True
     End Function
 
+    Private Sub UpdateWideLayout(Optional restore As Boolean = False)
+        If fullscreenSurface Is Nothing OrElse fullscreenSurface.AutoScroll Then Return
+        Dim extra = Math.Max(0, ClientSize.Width - windowedClientSize.Width)
+        Dim expand = Not restore AndAlso Not picStart.Visible AndAlso extra > 0
+        If expand = (originalGameplayBounds.Count > 0) Then Return
+
+        fullscreenSurface.Top = (ClientSize.Height - fullscreenSurface.Height) \ 2
+        If expand Then
+            fullscreenSurface.Width = ClientSize.Width
+            fullscreenSurface.Left = 0
+            For Each item In New Control() {lblNameTitle, pnlMeter, lblStats, pnlStats, picPortrait,
+                    btnEQP, btnEXM, lblInventory, btnFilter, lstInventory, pnlInvFilter, btnOk,
+                    chkUseable, chkPotion, chkFood, chkArmor, chkWeapon, chkGlasses, chkAcc, chkMisc,
+                    btnAll, btnNone, btnUse, btnDrop, btnLook, btnLft, BtnD, btnU, btnR, btnIns}
+                RememberBounds(item)
+                item.Left += extra
+            Next
+
+            RememberBounds(picBoard)
+            RememberBounds(lstLog)
+            view_width = Math.Max(1, (lstLog.Right + extra - picBoard.Left) \ getTileSize())
+            picBoard.Width = view_width * getTileSize()
+            lstLog.SetBounds(picBoard.Left, lstLog.Top, picBoard.Width, lstLog.Height)
+
+            Dim growth = picBoard.Width - pnlCombat.Width
+            RememberBounds(pnlCombat)
+            pnlCombat.Left = picBoard.Left
+            pnlCombat.Width = picBoard.Width
+            RememberBounds(lblCombatEvents)
+            lblCombatEvents.Width += growth
+            For Each item In New Control() {lblPName, lblPHealth, lblPHealtDiff, Label18}
+                RememberBounds(item)
+                item.Left += growth
+            Next
+            RememberBounds(lblTurn)
+            lblTurn.Left += growth \ 2
+            Dim actions = New Control() {btnATK, btnSpec, btnMG, btnWait, btnRUN}
+            For index = 0 To actions.Length - 1
+                Dim item = actions(index)
+                RememberBounds(item)
+                item.Left = picBoard.Left + (picBoard.Width * (2 * index + 1) \ 10) - item.Width \ 2
+            Next
+        Else
+            For Each entry In originalGameplayBounds
+                entry.Key.Bounds = entry.Value
+            Next
+            originalGameplayBounds.Clear()
+            view_width = 0
+            fullscreenSurface.Width = windowedClientSize.Width
+            fullscreenSurface.Left = extra \ 2
+        End If
+        ReDim viewArray(getViewHeight(), getViewWidth())
+        If currFloor IsNot Nothing AndAlso currFloor.mBoard IsNot Nothing AndAlso Not picStart.Visible Then
+            zoom()
+            drawBoardView()
+        End If
+    End Sub
+
+    Private Sub RememberBounds(item As Control)
+        originalGameplayBounds.Add(item, item.Bounds)
+    End Sub
+
     Private Sub ToggleFullscreen()
         Dim focused = ActiveControl
         Dim menuFrame = Me.Controls("GameMenuFrame")
         Dim gameControls = GameplaySurface.Controls.Cast(Of Control)().Where(Function(control) control IsNot menuFrame).ToArray()
+        changingFullscreen = True
         SuspendLayout()
         Try
             If fullscreenSurface Is Nothing Then
@@ -149,7 +218,9 @@ Partial Public Class Game
                     fullscreenSurface.AutoScroll = True
                     fullscreenSurface.AutoScrollMinSize = windowedClientSize
                 End If
+                UpdateWideLayout()
             Else
+                UpdateWideLayout(True)
                 Dim surface = fullscreenSurface
                 fullscreenSurface = Nothing
                 surface.AutoScrollPosition = Point.Empty
@@ -161,6 +232,7 @@ Partial Public Class Game
                 If screenSize <> windowedScreenSize Then Game_Resize()
             End If
         Finally
+            changingFullscreen = False
             ResumeLayout()
         End Try
         ' Changing the border recreates the native window and may reorder its children.
