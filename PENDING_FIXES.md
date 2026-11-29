@@ -2,6 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- After the hypnotist refunds an unavailable advanced class change, you can return to the conversation and leave the shop.
 - The map, inventory and log have matching frames and dark action buttons that fit the game palette in windowed and fullscreen modes.
 - Press Alt+Enter to switch between borderless fullscreen and your previous window size and position. The game keeps its current interface scale.
 - Embedded menus appear after their layout is ready. Character creation opens at the top, with scrollbars only when its content needs them.

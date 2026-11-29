@@ -30,7 +30,7 @@
     Protected Overrides Function passesPreCheck(ByRef p As Player) As Boolean
         If Not canHypnotize(p) Then
             failToHypno(p, False)
-            TextEvent.pushNPCDialog("Unfortunately, your current class does not meet the prerequisites for any advanced classes.")
+            TextEvent.pushNPCDialog("Unfortunately, your current class does not meet the prerequisites for any advanced classes." & DDUtils.PAKTC, AddressOf CType(Game.hteach, HypnoTeach).back)
             Return False
         End If
 
