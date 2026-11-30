@@ -160,6 +160,10 @@ Partial Public Class Game
                 RememberBounds(item)
                 item.Left += combatShift
             Next
+            For Each overlay In New Control() {pnlSelection, pnlCastUse, pnlSpellSpecial}
+                RememberBounds(overlay)
+                overlay.Left = pnlCombat.Left + (pnlCombat.Width - overlay.Width) \ 2
+            Next
         Else
             lstLog.IntegralHeight = True
             For Each entry In originalGameplayBounds
