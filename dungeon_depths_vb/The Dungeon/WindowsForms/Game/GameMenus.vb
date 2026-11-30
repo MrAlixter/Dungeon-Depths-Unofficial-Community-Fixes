@@ -155,23 +155,10 @@ Partial Public Class Game
             picBoard.Width = view_width * getTileSize()
             lstLog.SetBounds(picBoard.Left, lstLog.Top, picBoard.Width, SidebarBottom() - logFramePadding - lstLog.Top)
 
-            Dim growth = picBoard.Width - pnlCombat.Width
-            RememberBounds(pnlCombat)
-            pnlCombat.Left = picBoard.Left
-            pnlCombat.Width = picBoard.Width
-            RememberBounds(lblCombatEvents)
-            lblCombatEvents.Width += growth
-            For Each item In New Control() {lblPName, lblPHealth, lblPHealtDiff, Label18}
+            Dim combatShift = picBoard.Left + (picBoard.Width - pnlCombat.Width) \ 2 - pnlCombat.Left
+            For Each item In New Control() {pnlCombat, btnATK, btnSpec, btnMG, btnWait, btnRUN}
                 RememberBounds(item)
-                item.Left += growth
-            Next
-            RememberBounds(lblTurn)
-            lblTurn.Left += growth \ 2
-            Dim actions = New Control() {btnATK, btnSpec, btnMG, btnWait, btnRUN}
-            For index = 0 To actions.Length - 1
-                Dim item = actions(index)
-                RememberBounds(item)
-                item.Left = picBoard.Left + (picBoard.Width * (2 * index + 1) \ 10) - item.Width \ 2
+                item.Left += combatShift
             Next
         Else
             lstLog.IntegralHeight = True

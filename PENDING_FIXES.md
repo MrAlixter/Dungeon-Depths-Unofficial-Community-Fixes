@@ -3,7 +3,7 @@
 These changes are local and are not included in the published Community Fixes #2 build.
 
 - Loading a character from the fullscreen title screen now waits for the map tiles before drawing the dungeon.
-- Widescreen fullscreen gives the map, event log and combat panel the extra width while keeping square tiles and the character sidebar on the right. The event log extends to the bottom of the sidebar.
+- Widescreen fullscreen gives the map and event log the extra width while keeping square tiles and the character sidebar on the right. Combat uses its original compact panel and button spacing, centered over the map. The event log extends to the bottom of the sidebar.
 - After the hypnotist refunds an unavailable advanced class change, you can return to the conversation and leave the shop.
 - The map, inventory and log have matching frames and dark action buttons that fit the game palette in windowed and fullscreen modes.
 - Press Alt+Enter to switch between borderless fullscreen and your previous window size and position. The game keeps its current interface scale.
