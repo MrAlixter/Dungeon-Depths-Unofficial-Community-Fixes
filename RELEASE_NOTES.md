@@ -1,29 +1,32 @@
-# Dungeon Depths v13.0 — Unofficial Community Fixes #2
+# Dungeon Depths v13.0 — Unofficial Community Fixes #3
 
-An updated unofficial community build of Dungeon Depths v13.0, focused on save loading, status effects, combat abilities, and Junk Chime sales.
+This update adds borderless fullscreen and favourites for spells and special abilities. It also fixes several issues with saves, fusion, shops and combat.
 
-## Changes
+## Interface and controls
 
-- **Dodge:** selecting the ability now uses Dodge instead of opening Shapeshift.
-- **Thief's Longcoat:** corrected the item's name from "Theif's Longcoat" and kept support for the old saved name so the coat stays equipped when loading existing saves. Legacy inventories also recognize the old name.
-- **Mesmerized:** the remaining duration now counts down, allowing the status to expire during combat and exploration.
-- **Save loading:** fixed a case where a save on floor 4 with Ooze Empress and initialized Junk Chime data could be reported as corrupt. The loader now advances past the temporary inventory before reading the chime data.
-- **Junk Chime save data:** loading a save without chime data now clears the previous session's chime state, including when loading older saves.
-- **Junk Chime sales:** fixed the calculation for spare copies of equipped items. It now retains the worn copy and pays for the others instead of potentially subtracting gold. The existing sale rate is unchanged.
-- **Helix Slash:** fixed healing being rounded to zero or a whole health bar. Healing now preserves fractional values and stops at maximum HP.
-- **Dodge and reflection:** a successfully avoided hit no longer proceeds into Inferno Aura or Hallowed Talisman damage-reflection handling. This also prevents a successful dodge from being lost on lethal hits or when no reflection target is available.
-- **Will Up:** the bonus is applied when the ability is used, instead of being added again automatically on every turn. Deliberate recasts, stamina costs, and the existing duration/expiration handling are unchanged.
+- Press **Alt+Enter** to switch between borderless fullscreen and your previous window size and position.
+- In the letter-based **Magic** and **Special** menus, press **Shift + the action's letter**, then choose **A–J** to pin it to the first page. Replacing an existing favourite asks for confirmation. Press Shift + the letter again to unpin it. Magic and Special save their shortcuts separately for each character.
+- Settings, Controls, About, dungeon generation, character creation, shops and Junk Chime open inside the game window. **Close Menu** defaults to **Esc** and can be rebound in Controls.
+- The map, event log and inventory share a darker interface. Invalid or duplicate key bindings preserve the previous settings.
 
-**Will Up note:** it will be less powerful than the bugged version that increased WILL automatically each turn.
+## Saves and fusion
 
-## Playing this build
+- Manual saves use the same backup and write protection as **F5**. The previous save is kept as a `.bak` file when a slot is overwritten.
+- Fusion previews preserve the active character's class, abilities and Junk Chime. Current-format saves in old `.ave` slots can appear in the fusion list.
+- Crystal fusion consumes one crystal. Cancelling returns the reserved crystal. Short or missing character names are handled correctly.
 
-Download `Dungeon-Depths-Community-Test-2.zip` from the release assets, extract the entire archive into a new folder, and run `Dungeon_Depths.exe`. Windows and .NET Framework 4.8 are required.
+## Shops, combat and quests
 
-Back up existing saves and use copies when trying the update. These fixes do not change the save format. Automatically generated GitHub source archives are not ready-to-play game packages.
+- The Hypnotist restores the conversation and exit buttons after refunding an unavailable advanced class change.
+- Shop searches show the correct prices with discounts and markups. Shop and Junk Chime searches handle unidentified potion names. Empty selections and zero-quantity purchases are handled safely.
+- Shady Wizard and Stellar Witch can initialize before the player character is ready. Snare validates bait selection. Gum sale effects use the quantity actually sold.
+- **Lurk** makes newly encountered enemies miss their first turn. Enemies killed by damage over time stop acting. Mayue can still use Extra Lives while polymorphed.
+- **Ring of the Rabbit** heals correctly on dodge and caps healing at maximum HP. **Breaking an Egg** consumes one Sword of the Brutal. The wait timer handles large or invalid inputs safely.
 
-## Reporting bugs
+## Playing
 
-Please report problems through GitHub Issues with the release tag `v13.0-community.2`, what happened, and reproduction steps if available. For crashes, a relevant excerpt from `%LOCALAPPDATA%\DungeonDepths\Logs\errors.log` may help; logging does not cover every possible failure.
+Download `Dungeon-Depths-Community-Test-3.zip` from the release assets, extract it into a separate folder, and run `Dungeon_Depths.exe`. Windows and .NET Framework 4.8 are required. Back up existing saves before trying the build. The game version remains 13.0 and the save format now includes optional favourite shortcuts.
 
-Dungeon Depths was created by **VowelHeavyUsername**. This is an unofficial community update maintained by **MrAlixter**, not an official release from the original developer. AI assistance was used for code and documentation; see the README for credits.
+Please include the tag `v13.0-community.3` and steps to reproduce when reporting a bug via GitHub Issues.
+
+Dungeon Depths was created by **VowelHeavyUsername**. **MrAlixter** maintains this unofficial community update. See the README for credits.
