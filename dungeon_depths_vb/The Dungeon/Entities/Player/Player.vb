@@ -171,6 +171,8 @@ Public Class Player
     Public equippedAcce As Accessory = New noAcce
     Public equippedGlasses As Glasses = New noGlasses
 
+    Public ReadOnly favouriteSpells As New HashSet(Of String)
+    Public ReadOnly favouriteSpecials As New HashSet(Of String)
     Public selectedSpell As String = Nothing
     Public selectedSpecial As String = Nothing
 

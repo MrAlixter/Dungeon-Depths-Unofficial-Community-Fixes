@@ -2,6 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
+- In the letter-based Magic and Special menus, Shift + letter toggles a favourite without spending a turn. Stars are saved with the character and return when the action becomes available again.
 - After the hypnotist refunds an unavailable advanced class change, you can return to the conversation and leave the shop.
 - The map, inventory and log have matching frames and dark action buttons that fit the game palette in windowed and fullscreen modes.
 - Press Alt+Enter to switch between borderless fullscreen and your previous window size and position. The game keeps its current interface scale.

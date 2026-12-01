@@ -1851,6 +1851,22 @@ Public Class Game
                 If (msg.LParam.ToInt64() And &H40000000L) = 0 Then QuickSave()
                 Return True
             End If
+            If msg.Msg = WM_KEYDOWN AndAlso selecting AndAlso (selectionType = "Magic" OrElse selectionType = "Spec") AndAlso
+                (keyData And Keys.Modifiers) = Keys.Shift Then
+                Dim letter = keyData And Keys.KeyCode
+                If letter >= Keys.A AndAlso letter <= Keys.Z Then
+                    Dim row = CInt(letter) - CInt(Keys.A)
+                    If row < lstSelec.Items.Count AndAlso (msg.LParam.ToInt64() And &H40000000L) = 0 Then
+                        Dim name = abilityNames(AbilityIndex(row))
+                        Dim favourites = If(selectionType = "Magic", player1.favouriteSpells, player1.favouriteSpecials)
+                        If Not favourites.Add(name) Then favourites.Remove(name)
+                        Dim top = lstSelec.TopIndex
+                        FillAbilityPage(selectionType)
+                        lstSelec.TopIndex = top
+                    End If
+                    Return True
+                End If
+            End If
             If msg.Msg = WM_KEYDOWN Then
                 If HandleKeyPress(keyData) Then Return True
             End If
@@ -1884,6 +1900,23 @@ Public Class Game
         End Try
     End Sub
     '| -- Selection Drivers -- |
+    Private abilityNames As New List(Of String)
+
+    Private Sub FillAbilityPage(mode As String)
+        Dim favourites = If(mode = "Magic", player1.favouriteSpells, player1.favouriteSpecials)
+        Dim rows As New List(Of String)
+        For Each name As String In abilityNames
+            Dim caption As String = If(mode = "Magic", CStr(lineup(name, Spell.spellCost(name))), name)
+            rows.Add(If(favourites.Contains(name), "★ ", "") & caption)
+        Next
+        lstSelec.Items.Clear()
+        fillLstSelec(rows, CInt(lstSelec.Tag))
+    End Sub
+
+    Private Function AbilityIndex(row As Integer) As Integer
+        Return CInt(lstSelec.Tag) * DDConst.SELECT_INDS.Count + row
+    End Function
+
     Sub selection(ByVal Keydata As Keys)
         If Keydata.Equals(Keys.Up) Or Keydata.Equals(Keys.Down) Then
             Exit Sub
@@ -1965,11 +1998,7 @@ Public Class Game
         End Try
     End Sub
     Sub selectMagic(ByVal index As Integer)
-        Dim subString As String = lstSelec.Items(index).ToString.Split("-")(1)
-        subString = subString.Split("·")(0)
-        subString = subString.Trim()
-
-        selectMagic(subString)
+        selectMagic(abilityNames(AbilityIndex(index)))
     End Sub
     Sub selectMagic(ByVal s As String)
         turn += 1
@@ -2004,11 +2033,7 @@ Public Class Game
         End If
     End Sub
     Sub selectSpec(ByVal index As Integer)
-        Dim subString As String = lstSelec.Items(index).ToString.Split("-")(1)
-        subString = subString.Split("·")(0)
-        subString = subString.Trim()
-
-        selectSpec(subString)
+        selectSpec(abilityNames(AbilityIndex(index)))
     End Sub
     Sub selectSpec(ByVal s As String)
         turn += 1
@@ -2177,26 +2202,8 @@ Public Class Game
             fillLstSelecItem(player1.inv.getUseable.ToList, lstSelec.Tag)
         ElseIf selectionType.Equals("Food") Then
             fillLstSelecItem(player1.inv.getFood.ToList, lstSelec.Tag)
-        ElseIf selectionType = "Magic" Then
-            If shop_npc_engaged Then
-                Dim l = New List(Of String)
-                For Each i In cboxNPCMG.Items
-                    l.Add(lineup(i.ToString, Spell.spellCost(i.ToString)))
-                Next
-                fillLstSelec(l, lstSelec.Tag)
-            Else
-                Dim l = New List(Of String)
-                For Each i In player1.knownSpells
-                    l.Add(lineup(i.ToString, Spell.spellCost(i.ToString)))
-                Next
-                fillLstSelec(l, lstSelec.Tag)
-            End If
-        ElseIf selectionType = "Spec" Then
-            Dim l = New List(Of String)
-            For Each i In cboxSpec.Items
-                l.Add(i.ToString)
-            Next
-            fillLstSelec(l, lstSelec.Tag)
+        ElseIf selectionType = "Magic" OrElse selectionType = "Spec" Then
+            FillAbilityPage(selectionType)
         ElseIf selectionType = "Armor" Then
             Dim l = New List(Of String)
             l.Add("Naked")
@@ -2264,31 +2271,16 @@ Public Class Game
             Case "Food"
                 lblWhat.Text = "Eat what?"
                 fillLstSelecItem(player1.inv.getFood.ToList)
-            Case "Magic"
-                lblWhat.Text = "Cast what?"
-                If shop_npc_engaged Then
-                    Dim l = New List(Of String)
-                    For Each i In cboxNPCMG.Items
-                        l.Add(lineup(i.ToString, Spell.spellCost(i.ToString)))
-                    Next
-                    fillLstSelec(l)
+            Case "Magic", "Spec"
+                lblWhat.Text = If(mode = "Magic", "Cast what?", "Perform what?")
+                If mode = "Spec" Then
+                    abilityNames = cboxSpec.Items.Cast(Of String)().Union(player1.knownSpecials).ToList()
+                ElseIf shop_npc_engaged Then
+                    abilityNames = cboxNPCMG.Items.Cast(Of String)().ToList()
                 Else
-                    Dim l = New List(Of String)
-                    For Each i In player1.knownSpells
-                        l.Add(lineup(i.ToString, Spell.spellCost(i.ToString)))
-                    Next
-                    fillLstSelec(l)
+                    abilityNames = player1.knownSpells.ToList()
                 End If
-            Case "Spec"
-                lblWhat.Text = "Perform what?"
-                Dim l = New List(Of String)
-                For Each i In cboxSpec.Items
-                    l.Add(i.ToString)
-                Next
-                For Each i In player1.knownSpecials
-                    If Not l.Contains(i.ToString) Then l.Add(i.ToString)
-                Next
-                fillLstSelec(l)
+                FillAbilityPage(mode)
             Case "Armor"
                 lblWhat.Text = "Equip what?"
                 Dim l = New List(Of String)
@@ -2332,6 +2324,7 @@ Public Class Game
                      "change pages." & DDUtils.RNRN &
                      If(maxSelectionPages > 1, (lstSelec.Tag + 1) & " of " & maxSelectionPages, "")
 
+        Label3.Text = "Press backspace to cancel." & If(mode = "Magic" OrElse mode = "Spec", "    Shift + letter: Toggle favourite", "")
         selectionType = mode
         pnlSelection.Visible = True
     End Sub

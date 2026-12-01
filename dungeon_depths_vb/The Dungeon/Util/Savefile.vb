@@ -676,7 +676,8 @@
                p.ongoingQuests.count & VALUE_DELIMITER &
                If(p.forcedPath Is Nothing, 0, p.forcedPath.Count) & VALUE_DELIMITER &
                (Not p.prefForm Is Nothing) & VALUE_DELIMITER &
-               (Not JunkChime.inv Is Nothing) & SEGMENT_DELIMITER
+               (Not JunkChime.inv Is Nothing) & VALUE_DELIMITER &
+               String.Join("|", p.favouriteSpells) & VALUE_DELIMITER & String.Join("|", p.favouriteSpecials) & SEGMENT_DELIMITER
     End Function
     Protected Shared Function savePlayerLoop(ByRef p As Player) As String
         p.currState.save(p)
@@ -761,6 +762,11 @@
         Dim header_seg = save(start_pos).Replace(SEGMENT_DELIMITER, "")
 
         Dim subseg = header_seg.Split(VALUE_DELIMITER)
+
+        p.favouriteSpells.Clear()
+        p.favouriteSpecials.Clear()
+        If subseg.Length > 26 Then p.favouriteSpells.UnionWith(subseg(26).Split({"|"c}, StringSplitOptions.RemoveEmptyEntries))
+        If subseg.Length > 27 Then p.favouriteSpecials.UnionWith(subseg(27).Split({"|"c}, StringSplitOptions.RemoveEmptyEntries))
 
         p.pos = New Point(CInt(subseg(1)), CInt(subseg(2)))
         p.health = CDbl(subseg(3))
