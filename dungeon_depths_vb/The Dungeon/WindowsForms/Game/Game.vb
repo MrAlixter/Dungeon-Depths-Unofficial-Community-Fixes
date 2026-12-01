@@ -1851,19 +1851,15 @@ Public Class Game
                 If (msg.LParam.ToInt64() And &H40000000L) = 0 Then QuickSave()
                 Return True
             End If
-            If msg.Msg = WM_KEYDOWN AndAlso selecting AndAlso (selectionType = "Magic" OrElse selectionType = "Spec") AndAlso
-                (keyData And Keys.Modifiers) = Keys.Shift Then
+            If msg.Msg = WM_KEYDOWN AndAlso selecting AndAlso IsAbilityMenu() Then
+                Dim repeated = (msg.LParam.ToInt64() And &H40000000L) <> 0
+                If pendingFavourite IsNot Nothing Then
+                    If Not repeated Then HandleFavouriteAssignment(keyData)
+                    Return True
+                End If
                 Dim letter = keyData And Keys.KeyCode
-                If letter >= Keys.A AndAlso letter <= Keys.Z Then
-                    Dim row = CInt(letter) - CInt(Keys.A)
-                    If row < lstSelec.Items.Count AndAlso (msg.LParam.ToInt64() And &H40000000L) = 0 Then
-                        Dim name = abilityNames(AbilityIndex(row))
-                        Dim favourites = If(selectionType = "Magic", player1.favouriteSpells, player1.favouriteSpecials)
-                        If Not favourites.Add(name) Then favourites.Remove(name)
-                        Dim top = lstSelec.TopIndex
-                        FillAbilityPage(selectionType)
-                        lstSelec.TopIndex = top
-                    End If
+                If (keyData And Keys.Modifiers) = Keys.Shift AndAlso letter >= Keys.A AndAlso letter <= Keys.Z Then
+                    If Not repeated Then ChooseFavourite(CInt(letter) - CInt(Keys.A))
                     Return True
                 End If
             End If
@@ -1900,17 +1896,103 @@ Public Class Game
         End Try
     End Sub
     '| -- Selection Drivers -- |
+    Private availableAbilities As New List(Of String)
     Private abilityNames As New List(Of String)
+    Private pendingFavourite As String
+    Private favouriteDestination As Integer = -1
+    Private favouriteSourcePage As Integer
+
+    Private Function IsAbilityMenu() As Boolean
+        Return selectionType = "Magic" OrElse selectionType = "Spec"
+    End Function
+
+    Private Function FavouriteSlots(mode As String) As String()
+        Return If(mode = "Magic", player1.favouriteSpells, player1.favouriteSpecials)
+    End Function
 
     Private Sub FillAbilityPage(mode As String)
-        Dim favourites = If(mode = "Magic", player1.favouriteSpells, player1.favouriteSpecials)
+        Dim slots = FavouriteSlots(mode)
+        Dim remaining As New Queue(Of String)(availableAbilities.Where(Function(action) Not slots.Contains(action)))
+        abilityNames.Clear()
+
+        For Each pinned As String In slots
+            ' Keep a temporarily unavailable favourite's letter reserved.
+            If pinned IsNot Nothing Then
+                abilityNames.Add(If(availableAbilities.Contains(pinned), pinned, Nothing))
+            Else
+                abilityNames.Add(If(remaining.Count > 0, remaining.Dequeue(), Nothing))
+            End If
+        Next
+        abilityNames.AddRange(remaining)
+        If pendingFavourite Is Nothing Then
+            While abilityNames.Count > 0 AndAlso abilityNames.Last() Is Nothing
+                abilityNames.RemoveAt(abilityNames.Count - 1)
+            End While
+        End If
+
         Dim rows As New List(Of String)
-        For Each name As String In abilityNames
-            Dim caption As String = If(mode = "Magic", CStr(lineup(name, Spell.spellCost(name))), name)
-            rows.Add(If(favourites.Contains(name), "★ ", "") & caption)
+        For Each action As String In abilityNames
+            If action Is Nothing Then
+                rows.Add("(empty)")
+            Else
+                Dim caption As String = If(mode = "Magic", CStr(lineup(action, Spell.spellCost(action))), action)
+                rows.Add(If(slots.Contains(action), "★ ", "") & caption)
+            End If
         Next
         lstSelec.Items.Clear()
         fillLstSelec(rows, CInt(lstSelec.Tag))
+    End Sub
+
+    Private Sub ChooseFavourite(row As Integer)
+        If row >= lstSelec.Items.Count Then Return
+        Dim action = abilityNames(AbilityIndex(row))
+        If action Is Nothing Then Return
+
+        Dim slots = FavouriteSlots(selectionType)
+        Dim currentSlot = Array.IndexOf(slots, action)
+        If currentSlot >= 0 Then
+            slots(currentSlot) = Nothing
+            FillAbilityPage(selectionType)
+            Return
+        End If
+
+        pendingFavourite = action
+        favouriteSourcePage = CInt(lstSelec.Tag)
+        lstSelec.Tag = 0
+        FillAbilityPage(selectionType)
+        lblWhat.Text = "Pin " & action & " to which letter?"
+        lblInstruc.Text = "Page 1"
+        Label3.Text = "Choose A–J on page 1. Backspace cancels."
+    End Sub
+
+    Private Sub HandleFavouriteAssignment(keyData As Keys)
+        If keyData = Keys.Back OrElse keyData = Keys.Escape OrElse (favouriteDestination >= 0 AndAlso keyData = Keys.N) Then
+            FinishFavouriteAssignment(False)
+        ElseIf favouriteDestination >= 0 Then
+            If keyData = Keys.Y Then FinishFavouriteAssignment(True)
+        ElseIf keyData >= Keys.A AndAlso keyData <= Keys.J Then
+            favouriteDestination = CInt(keyData) - CInt(Keys.A)
+            Dim displaced = FavouriteSlots(selectionType)(favouriteDestination)
+            If displaced Is Nothing Then
+                FinishFavouriteAssignment(True)
+            Else
+                lblWhat.Text = "Replace " & displaced & " with " & pendingFavourite & "?"
+                Label3.Text = "Y: Replace favourite    N: Cancel"
+            End If
+        End If
+    End Sub
+
+    Private Sub FinishFavouriteAssignment(assign As Boolean)
+        If assign Then FavouriteSlots(selectionType)(favouriteDestination) = pendingFavourite
+        pendingFavourite = Nothing
+        favouriteDestination = -1
+        Dim mode = selectionType
+        toPNLSelec(mode)
+        If Not assign AndAlso favouriteSourcePage < maxSelectionPages Then
+            lstSelec.Tag = favouriteSourcePage
+            FillAbilityPage(mode)
+            ShowSelectionInstructions()
+        End If
     End Sub
 
     Private Function AbilityIndex(row As Integer) As Integer
@@ -1935,6 +2017,8 @@ Public Class Game
                                   "another letter." & DDUtils.RNRN
                 Exit Sub
             End If
+
+            If IsAbilityMenu() AndAlso abilityNames(AbilityIndex(index)) Is Nothing Then Exit Sub
 
             selecting = False
             player1.canMoveFlag = True
@@ -2230,6 +2314,10 @@ Public Class Game
             Exit Sub
         End If
 
+        ShowSelectionInstructions()
+    End Sub
+
+    Private Sub ShowSelectionInstructions()
         lblInstruc.Text = "Type the seletion's" & vbCrLf &
                         "letter, and use the" & vbCrLf &
                         "arrow keys to scroll." & DDUtils.RNRN &
@@ -2238,6 +2326,8 @@ Public Class Game
                         (lstSelec.Tag + 1) & " of " & maxSelectionPages
     End Sub
     Sub toPNLSelec(ByVal mode As String)
+        pendingFavourite = Nothing
+        favouriteDestination = -1
         selecting = True
         pnlSelection.BringToFront()
         If selectItemSize < 0 Then
@@ -2274,11 +2364,11 @@ Public Class Game
             Case "Magic", "Spec"
                 lblWhat.Text = If(mode = "Magic", "Cast what?", "Perform what?")
                 If mode = "Spec" Then
-                    abilityNames = cboxSpec.Items.Cast(Of String)().Union(player1.knownSpecials).ToList()
+                    availableAbilities = cboxSpec.Items.Cast(Of String)().Union(player1.knownSpecials).ToList()
                 ElseIf shop_npc_engaged Then
-                    abilityNames = cboxNPCMG.Items.Cast(Of String)().ToList()
+                    availableAbilities = cboxNPCMG.Items.Cast(Of String)().ToList()
                 Else
-                    abilityNames = player1.knownSpells.ToList()
+                    availableAbilities = player1.knownSpells.ToList()
                 End If
                 FillAbilityPage(mode)
             Case "Armor"

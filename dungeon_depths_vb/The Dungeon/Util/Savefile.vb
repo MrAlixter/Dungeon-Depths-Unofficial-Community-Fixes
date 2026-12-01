@@ -746,6 +746,13 @@
 
         Return save_loop & vbCrLf & PLAYER_END_SEG & SEGMENT_DELIMITER
     End Function
+    Private Shared Sub ReadFavouriteSlots(value As String, slots As String())
+        Dim names = value.Split("|"c)
+        For index = 0 To Math.Min(names.Length, slots.Length) - 1
+            If names(index).Length > 0 Then slots(index) = names(index)
+        Next
+    End Sub
+
     Public Shared Function loadPlayerLoop(ByVal save As List(Of String), ByVal start_pos As Integer, Optional ByVal preview As Boolean = False) As Player
         If Not save(start_pos).StartsWith(PLAYER_HEADER_SEG) Then MsgBox(save(start_pos) & " " & PLAYER_HEADER_SEG) : Throw New Exception("Player at line " & start_pos & " is corrupt!")
 
@@ -763,10 +770,9 @@
 
         Dim subseg = header_seg.Split(VALUE_DELIMITER)
 
-        p.favouriteSpells.Clear()
-        p.favouriteSpecials.Clear()
-        If subseg.Length > 26 Then p.favouriteSpells.UnionWith(subseg(26).Split({"|"c}, StringSplitOptions.RemoveEmptyEntries))
-        If subseg.Length > 27 Then p.favouriteSpecials.UnionWith(subseg(27).Split({"|"c}, StringSplitOptions.RemoveEmptyEntries))
+        ' Earlier saves omit these fields or contain a compact list of starred actions.
+        If subseg.Length > 26 Then ReadFavouriteSlots(subseg(26), p.favouriteSpells)
+        If subseg.Length > 27 Then ReadFavouriteSlots(subseg(27), p.favouriteSpecials)
 
         p.pos = New Point(CInt(subseg(1)), CInt(subseg(2)))
         p.health = CDbl(subseg(3))
