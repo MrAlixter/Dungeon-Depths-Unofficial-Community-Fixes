@@ -4,9 +4,6 @@ Partial Public Class Game
     Private openMenu As Form
     Private closeMenuKey As Keys = Keys.Escape
     Private fullscreenSurface As Panel
-    Private ReadOnly originalGameplayBounds As New Dictionary(Of Control, Rectangle)
-    Private changingFullscreen As Boolean
-
     Private windowedBounds As Rectangle
     Private windowedClientSize As Size
     Private windowedBorder As FormBorderStyle
@@ -36,11 +33,7 @@ Partial Public Class Game
             list.BorderStyle = BorderStyle.None
         Next
 
-        AddHandler picStart.VisibleChanged, Sub()
-                                               ' Loading and new-game setup draw the board once tile images are ready.
-                                               If Not changingFullscreen Then UpdateWideLayout(redrawBoard:=False)
-                                               GameplaySurface.Invalidate()
-                                           End Sub
+        AddHandler picStart.VisibleChanged, Sub() GameplaySurface.Invalidate()
     End Sub
 
     Private Shared Sub ApplyButtonAppearance(container As Control)
@@ -78,11 +71,6 @@ Partial Public Class Game
                               TextFormatFlags.EndEllipsis Or TextFormatFlags.NoPrefix)
     End Sub
 
-    Private Const logFramePadding As Integer = 3
-    Private Function SidebarBottom() As Integer
-        Return Math.Max(btnIns.Bottom, btnUse.Bottom) + 5
-    End Function
-
     Private Sub PaintGameRegions(sender As Object, e As PaintEventArgs) Handles Me.Paint
         If picStart.Visible OrElse sender IsNot GameplaySurface Then Return
 
@@ -90,9 +78,9 @@ Partial Public Class Game
         ' beyond explored tiles, and the background never intercepts mouse input.
         Dim sidebar = Rectangle.FromLTRB(lblNameTitle.Left - 8, lblNameTitle.Top - 5,
                                           Math.Max(pnlMeter.Right, lstInventory.Right) + 5,
-                                          SidebarBottom())
+                                          Math.Max(btnIns.Bottom, btnUse.Bottom) + 5)
         Dim mapFrame = Rectangle.Inflate(picBoard.Bounds, 2, 2)
-        Dim logFrame = Rectangle.Inflate(lstLog.Bounds, logFramePadding, logFramePadding)
+        Dim logFrame = Rectangle.Inflate(lstLog.Bounds, 3, 3)
         Using fill As New SolidBrush(panelFill), line As New Pen(frameLine)
             e.Graphics.FillRectangle(fill, sidebar)
             e.Graphics.FillRectangle(fill, logFrame)
@@ -130,66 +118,10 @@ Partial Public Class Game
         Return True
     End Function
 
-    Private Sub UpdateWideLayout(Optional restore As Boolean = False, Optional redrawBoard As Boolean = True)
-        If fullscreenSurface Is Nothing OrElse fullscreenSurface.AutoScroll Then Return
-        Dim extra = Math.Max(0, ClientSize.Width - windowedClientSize.Width)
-        Dim expand = Not restore AndAlso Not picStart.Visible AndAlso extra > 0
-        If expand = (originalGameplayBounds.Count > 0) Then Return
-
-        fullscreenSurface.Top = (ClientSize.Height - fullscreenSurface.Height) \ 2
-        If expand Then
-            fullscreenSurface.Width = ClientSize.Width
-            fullscreenSurface.Left = 0
-            For Each item In New Control() {lblNameTitle, pnlMeter, lblStats, pnlStats, picPortrait,
-                    btnEQP, btnEXM, lblInventory, btnFilter, lstInventory, pnlInvFilter, btnOk,
-                    chkUseable, chkPotion, chkFood, chkArmor, chkWeapon, chkGlasses, chkAcc, chkMisc,
-                    btnAll, btnNone, btnUse, btnDrop, btnLook, btnLft, BtnD, btnU, btnR, btnIns}
-                RememberBounds(item)
-                item.Left += extra
-            Next
-
-            RememberBounds(picBoard)
-            RememberBounds(lstLog)
-            lstLog.IntegralHeight = False
-            view_width = Math.Max(1, (lstLog.Right + extra - picBoard.Left) \ getTileSize())
-            picBoard.Width = view_width * getTileSize()
-            lstLog.SetBounds(picBoard.Left, lstLog.Top, picBoard.Width, SidebarBottom() - logFramePadding - lstLog.Top)
-
-            Dim combatShift = picBoard.Left + (picBoard.Width - pnlCombat.Width) \ 2 - pnlCombat.Left
-            For Each item In New Control() {pnlCombat, btnATK, btnSpec, btnMG, btnWait, btnRUN}
-                RememberBounds(item)
-                item.Left += combatShift
-            Next
-            For Each overlay In New Control() {pnlSelection, pnlCastUse, pnlSpellSpecial}
-                RememberBounds(overlay)
-                overlay.Left = pnlCombat.Left + (pnlCombat.Width - overlay.Width) \ 2
-            Next
-        Else
-            lstLog.IntegralHeight = True
-            For Each entry In originalGameplayBounds
-                entry.Key.Bounds = entry.Value
-            Next
-            originalGameplayBounds.Clear()
-            view_width = 0
-            fullscreenSurface.Width = windowedClientSize.Width
-            fullscreenSurface.Left = extra \ 2
-        End If
-        ReDim viewArray(getViewHeight(), getViewWidth())
-        If redrawBoard AndAlso currFloor IsNot Nothing AndAlso currFloor.mBoard IsNot Nothing AndAlso Not picStart.Visible Then
-            zoom()
-            drawBoardView()
-        End If
-    End Sub
-
-    Private Sub RememberBounds(item As Control)
-        originalGameplayBounds.Add(item, item.Bounds)
-    End Sub
-
     Private Sub ToggleFullscreen()
         Dim focused = ActiveControl
         Dim menuFrame = Me.Controls("GameMenuFrame")
         Dim gameControls = GameplaySurface.Controls.Cast(Of Control)().Where(Function(control) control IsNot menuFrame).ToArray()
-        changingFullscreen = True
         SuspendLayout()
         Try
             If fullscreenSurface Is Nothing Then
@@ -217,9 +149,7 @@ Partial Public Class Game
                     fullscreenSurface.AutoScroll = True
                     fullscreenSurface.AutoScrollMinSize = windowedClientSize
                 End If
-                UpdateWideLayout()
             Else
-                UpdateWideLayout(True)
                 Dim surface = fullscreenSurface
                 fullscreenSurface = Nothing
                 surface.AutoScrollPosition = Point.Empty
@@ -231,7 +161,6 @@ Partial Public Class Game
                 If screenSize <> windowedScreenSize Then Game_Resize()
             End If
         Finally
-            changingFullscreen = False
             ResumeLayout()
         End Try
         ' Changing the border recreates the native window and may reorder its children.
