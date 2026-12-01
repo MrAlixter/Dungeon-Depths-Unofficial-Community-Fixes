@@ -1935,8 +1935,9 @@ Public Class Game
             If action Is Nothing Then
                 rows.Add("(empty)")
             Else
-                Dim caption As String = If(mode = "Magic", CStr(lineup(action, Spell.spellCost(action))), action)
-                rows.Add(If(slots.Contains(action), "★ ", "") & caption)
+                Dim caption = If(slots.Contains(action), "★ ", "") & action
+                ' Include the star in the name column before padding it to the cost column.
+                rows.Add(If(mode = "Magic", CStr(lineup(caption, Spell.spellCost(action))), caption))
             End If
         Next
         lstSelec.Items.Clear()

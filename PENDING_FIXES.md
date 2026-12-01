@@ -2,7 +2,7 @@
 
 These changes are local and are not included in the published Community Fixes #2 build.
 
-- In the letter-based Magic and Special menus, Shift + letter lets you pin an action to a letter on page one or unpin it. Replacing a favourite requires confirmation. The chosen letters are saved with the character, and unavailable favourites reclaim their letters when they return.
+- In the letter-based Magic and Special menus, Shift + letter lets you pin an action to a letter on page one or unpin it. Replacing a favourite requires confirmation. The chosen letters are saved with the character, and unavailable favourites reclaim their letters when they return. Mana costs line up across starred and unstarred spells.
 - After the hypnotist refunds an unavailable advanced class change, you can return to the conversation and leave the shop.
 - The map, inventory and log have matching frames and dark action buttons that fit the game palette in windowed and fullscreen modes.
 - Press Alt+Enter to switch between borderless fullscreen and your previous window size and position. The game keeps its current interface scale.
