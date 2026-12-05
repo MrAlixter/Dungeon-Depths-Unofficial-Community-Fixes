@@ -1,3 +1,3 @@
 # Pending community fixes
 
-Changes made after Community Fixes #3 will be listed here. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the published changes.
+- Random ghost encounters no longer crash when the current character is named Amber and the game uses its default ghost. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the published changes.

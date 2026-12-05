@@ -1,4 +1,4 @@
-﻿Public Class PlayerGhost
+Public Class PlayerGhost
     Inherits Monster
 
     Public Const BASE_NAME As String = "Player Ghost"
@@ -16,7 +16,7 @@
         loadGhost()
 
         'don't summon ghosts of the player's current character
-        If first_name.Equals(Game.player1.getName) Then Throw New Exception
+        If Not TypeOf Me Is DefaultGhost AndAlso first_name.Equals(Game.player1.getName) Then Throw New Exception
 
         'set the ghost's class
         name = first_name & " the " & redefineClassName(class_name)
