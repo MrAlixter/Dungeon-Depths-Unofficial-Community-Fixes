@@ -38,15 +38,17 @@ Public Class PlayerGhost
 
             'personal information
             name = ghost_array(0)
-            first_name = name.Split(" the " & class_name)(0)
             deathfloor = ghost_array(1)
             class_name = ghost_array(2)
+            Dim classSuffix = " the " & class_name
+            first_name = If(name.EndsWith(classSuffix, StringComparison.Ordinal),
+                            name.Substring(0, name.Length - classSuffix.Length), name)
 
             'stats
             health = ghost_array(4)
             maxHealth = ghost_array(4)
             attack = ghost_array(5)
-            mana = ghost_array(6)
+            maxMana = ghost_array(6)
             defense = ghost_array(7)
             speed = ghost_array(8)
             will = ghost_array(9)
@@ -70,23 +72,17 @@ Public Class PlayerGhost
         Dim old_inventory As Inventory = New Inventory()
         old_inventory.load(s)
 
-        Dim number_of_drops As Integer = 5
+        Dim candidates As New List(Of Integer)
+        For index = 0 To old_inventory.count() - 1
+            If index <> 43 AndAlso old_inventory.item(index).count > 0 Then candidates.Add(index)
+        Next
 
-        Dim checked_items As List(Of Integer) = New List(Of Integer)
-        checked_items.Add(43)
-
-        Do While number_of_drops > 0
-            If checked_items.count = inv.count Then Exit Do
-
-            Dim rnd_ind As Integer = Int(Rnd() * inv.Count)
-
-            If Not checked_items.Contains(rnd_ind) AndAlso old_inventory.item(rnd_ind).count > 0 Then
-                inv.item(rnd_ind).count = old_inventory.item(rnd_ind).count
-                number_of_drops -= 1
-            End If
-
-            checked_items.Add(rnd_ind)
-        Loop
+        For remaining = 1 To Math.Min(5, candidates.Count)
+            Dim choice = CInt(Int(Rnd() * candidates.Count))
+            Dim itemIndex = candidates(choice)
+            inv.item(itemIndex).count = old_inventory.item(itemIndex).count
+            candidates.RemoveAt(choice)
+        Next
     End Sub
     Function redefineClassName(ByVal s As String) As String
         Select Case s

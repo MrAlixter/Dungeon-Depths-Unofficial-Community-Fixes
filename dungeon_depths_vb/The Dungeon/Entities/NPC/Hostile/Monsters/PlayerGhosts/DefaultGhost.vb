@@ -15,7 +15,7 @@
         health = 1.0
         maxHealth = 60
         attack = 20
-        mana = 20
+        maxMana = 20
         defense = 10
         speed = 20
         will = 25
