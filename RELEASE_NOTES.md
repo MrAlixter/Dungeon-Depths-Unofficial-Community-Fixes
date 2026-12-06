@@ -1,32 +1,15 @@
-# Dungeon Depths v13.0 — Unofficial Community Fixes #3
+# Dungeon Depths v13.0 — Unofficial Community Fixes 3.1
 
-This update adds borderless fullscreen and favourites for spells and special abilities. It also fixes several issues with saves, fusion, shops and combat.
+This patch fixes a crash in random ghost encounters and corrects how the game restores item data and handles multi-step dialogue.
 
-## Interface and controls
-
-- Press **Alt+Enter** to switch between borderless fullscreen and your previous window size and position.
-- In the letter-based **Magic** and **Special** menus, press **Shift + the action's letter**, then choose **A–J** to pin it to the first page. Replacing an existing favourite asks for confirmation. Press Shift + the letter again to unpin it. Magic and Special save their shortcuts separately for each character.
-- Settings, Controls, About, dungeon generation, character creation, shops and Junk Chime open inside the game window. **Close Menu** defaults to **Esc** and can be rebound in Controls.
-- The map, event log and inventory share a darker interface. Invalid or duplicate key bindings preserve the previous settings.
-
-## Saves and fusion
-
-- Manual saves use the same backup and write protection as **F5**. The previous save is kept as a `.bak` file when a slot is overwritten.
-- Fusion previews preserve the active character's class, abilities and Junk Chime. Current-format saves in old `.ave` slots can appear in the fusion list.
-- Crystal fusion consumes one crystal. Cancelling returns the reserved crystal. Short or missing character names are handled correctly.
-
-## Shops, combat and quests
-
-- The Hypnotist restores the conversation and exit buttons after refunding an unavailable advanced class change.
-- Shop searches show the correct prices with discounts and markups. Shop and Junk Chime searches handle unidentified potion names. Empty selections and zero-quantity purchases are handled safely.
-- Shady Wizard and Stellar Witch can initialize before the player character is ready. Snare validates bait selection. Gum sale effects use the quantity actually sold.
-- **Lurk** makes newly encountered enemies miss their first turn. Enemies killed by damage over time stop acting. Mayue can still use Extra Lives while polymorphed.
-- **Ring of the Rabbit** heals correctly on dodge and caps healing at maximum HP. **Breaking an Egg** consumes one Sword of the Brutal. The wait timer handles large or invalid inputs safely.
+- **Ghost encounters.** The fallback ghost can appear when your character is named Amber without crashing the game. Player ghosts keep full names containing spaces and start with their saved maximum mana. The fallback ghost starts with 20 MP. Ghosts can carry up to five distinct kinds of eligible items from the fallen character.
+- **Legacy inventories.** Item durability is restored by item name even if the order of the inventory has changed. The final mystery potion in the saved list keeps its identification state.
+- **Dialogue.** A replacement message no longer triggers an action left over from the previous message. Follow-up dialogue actions can still run in order. Blocked save or load attempts leave the current dialogue available.
 
 ## Playing
 
-Download `Dungeon-Depths-Community-Test-3.zip` from the release assets, extract it into a separate folder, and run `Dungeon_Depths.exe`. Windows and .NET Framework 4.8 are required. Back up existing saves before trying the build. The game version remains 13.0 and the save format now includes optional favourite shortcuts.
+Download `Dungeon-Depths-Community-Test-3.1.zip` from the release assets, extract it into a separate folder, and run `Dungeon_Depths.exe`. Windows and .NET Framework 4.8 are required. Existing saves from Community Fixes #3 use the same format. Keep a backup before copying them into the new folder.
 
-Please include the tag `v13.0-community.3` and steps to reproduce when reporting a bug via GitHub Issues.
+Please include the tag `v13.0-community.3.1` and steps to reproduce when reporting a bug via GitHub Issues.
 
 Dungeon Depths was created by **VowelHeavyUsername**. **MrAlixter** maintains this unofficial community update. See the README for credits.

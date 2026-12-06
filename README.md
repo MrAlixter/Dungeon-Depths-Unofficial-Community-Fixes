@@ -39,7 +39,7 @@ F5 uses the last successfully loaded or saved numbered slot. If no slot has been
 
 ## Playing
 
-Download **[Dungeon Depths v13.0 — Unofficial Community Fixes #3](https://github.com/MrAlixter/Dungeon-Depths-Unofficial-Community-Fixes/releases/tag/v13.0-community.3)** from **Releases**. Choose the attached `Dungeon-Depths-Community-Test-3.zip` game package. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the changes and installation instructions.
+Download **[Dungeon Depths v13.0 — Unofficial Community Fixes 3.1](https://github.com/MrAlixter/Dungeon-Depths-Unofficial-Community-Fixes/releases/tag/v13.0-community.3.1)** from **Releases**. Choose the attached `Dungeon-Depths-Community-Test-3.1.zip` game package. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the changes and installation instructions.
 
 For a packaged build:
 
