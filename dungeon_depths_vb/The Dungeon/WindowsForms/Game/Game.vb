@@ -1881,12 +1881,11 @@ Public Class Game
                         Exit Sub
                     End If
                 End If
-                Dim lastOnClose = TextEvent.lblEventOnClose.Method.Name
-                GameDiagnostics.Remember("Deferred callback: " & lastOnClose, GameDiagnostics.Context(player1, currFloor, If(player1 Is Nothing, Nothing, player1.currTarget)))
-                TextEvent.lblEventOnClose()
-                If TextEvent.lblEventOnClose.Method.Name.Equals(lastOnClose) Then
-                    TextEvent.lblEventOnClose = Nothing
-                End If
+                Dim onClose = TextEvent.lblEventOnClose
+                ' Consume this action before running it so a follow-up dialog can register its own.
+                TextEvent.lblEventOnClose = Nothing
+                GameDiagnostics.Remember("Deferred callback: " & onClose.Method.Name, GameDiagnostics.Context(player1, currFloor, If(player1 Is Nothing, Nothing, player1.currTarget)))
+                onClose()
 
                 If Not combat_engaged Or shop_npc_engaged Then player1.canMoveFlag = True
             End If
@@ -4193,7 +4192,11 @@ Public Class Game
     End Sub
     Private Sub LoadToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles LoadToolStripMenuItem.Click
         If (lblEvent.Visible Or pnlEvent.Visible) Or combat_engaged Or shop_npc_engaged Or Me.MdiChildren.Length > 0 Then
-            TextEvent.push("You can't load now!")
+            If TextEvent.lblEventOnClose IsNot Nothing Then
+                TextEvent.pushLog("You can't load now!")
+            Else
+                TextEvent.push("You can't load now!")
+            End If
             Exit Sub
         End If
         solFlag = True
@@ -4203,7 +4206,11 @@ Public Class Game
         solFlag = False
         If (lblEvent.Visible Or pnlEvent.Visible) Or combat_engaged Or shop_npc_engaged Or Me.MdiChildren.Length > 0 Or
             (mDun.numCurrFloor = 4 And mDun.floor_boss(4) = "Ooze Empress" And Not player1.formStates(stateInd.preBSStartState).initFlag) Then
-            TextEvent.push("You can't save now!")
+            If TextEvent.lblEventOnClose IsNot Nothing Then
+                TextEvent.pushLog("You can't save now!")
+            Else
+                TextEvent.push("You can't save now!")
+            End If
             Exit Sub
         End If
         toSOL()

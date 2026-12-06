@@ -204,6 +204,7 @@ Public MustInherit Class ShopNPC
         inventoryUpdate()
 
         '| -- Dialog -- |
+        Dim previousAction = TextEvent.lblEventOnClose
         Dim dialog = ""
         Select Case img_index
             Case LocalImgInd.frog
@@ -233,7 +234,10 @@ Public MustInherit Class ShopNPC
         If Game.combat_engaged Then
             TextEvent.pushNPCDialog(toFight())
         ElseIf Not dialog.Equals("") Then
-            TextEvent.pushNPCDialog(dialog)
+            ' Some NPCs attach their quest action while building the dialogue text.
+            Dim dialogAction = If(Object.ReferenceEquals(previousAction, TextEvent.lblEventOnClose),
+                                  Nothing, TextEvent.lblEventOnClose)
+            TextEvent.pushNPCDialog(dialog, dialogAction)
         End If
 
 

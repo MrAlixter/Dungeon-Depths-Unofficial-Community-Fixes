@@ -38,7 +38,7 @@
         If x < 20 Then x = 20
         Game.lblEvent.Location = New Point(x, (65 * (Game.GameplaySize.Width / 688)))
         Game.lblEvent.Visible = True
-        If Not effect Is Nothing Then lblEventOnClose = effect
+        lblEventOnClose = effect
         Game.player1.canMoveFlag = False
     End Sub
     Public Shared Sub push(ByVal s As String, ByRef yes As Action, ByVal no As Action, ByVal text As String)
@@ -91,7 +91,7 @@
         Game.pnlEvent.Location = New Point((15 * (Game.GameplaySize.Width / 688)), (33 * (Game.GameplaySize.Width / 688)))
         Game.pnlEvent.Visible = True
         Game.player1.canMoveFlag = False
-        If Not onClose Is Nothing Then lblEventOnClose = onClose
+        lblEventOnClose = onClose
         Game.btnEQP.Enabled = False
     End Sub
     Public Shared Sub pushLog(ByVal s As String)
@@ -136,7 +136,7 @@
         Dim out = wrapText(s, 60)
 
         Game.lblEvent.Text = out
-        If Not effect Is Nothing Then lblEventOnClose = effect
+        lblEventOnClose = effect
         Game.lblEvent.Location = New Point(150 * Game.GameplaySize.Width / 688, 120 * Game.GameplaySize.Width / 688)
         Game.lblEvent.Visible = True
         Game.picNPC.Visible = True
@@ -189,7 +189,7 @@
         Game.txtPNLEvents.Visible = False
         Game.txtNoteEvent.Visible = True
         Game.player1.canMoveFlag = False
-        If Not onClose Is Nothing Then lblEventOnClose = onClose
+        lblEventOnClose = onClose
         Game.btnEQP.Enabled = False
     End Sub
 

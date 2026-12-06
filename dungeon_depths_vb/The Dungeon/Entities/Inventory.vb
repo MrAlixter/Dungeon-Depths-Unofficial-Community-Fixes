@@ -723,17 +723,20 @@
             If subParse(0) = TheifsLongcoat.LEGACY_ITEM_NAME Then subParse(0) = TheifsLongcoat.ITEM_NAME
             If internal_inventory.Keys.Contains(subParse(0)) Then
                 add(subParse(0), CInt(subParse(1)))
-                item(i - 1).durability = CInt(subParse(2))
+                internal_inventory(subParse(0)).durability = CInt(subParse(2))
             End If
         Next
         Dim x = CInt(parse(0)) + 2
 
-        If Not parse(x).Equals("na") And Not mPotions Is Nothing Then
-            For i = x + 1 To x + CInt(parse(x))
-                Dim subParse As String() = parse(i).Split("~")
-                mPotions(i - (x + 1)).setFName(subParse(0))
-                mPotions(i - (x + 1)).hasBeenUsed = CBool(subParse(1))
-                If mPotions(i - (x + 1)).hasBeenUsed Then mPotions(i - (x + 1)).reveal()
+        If Not parse(x).Equals("na") AndAlso mPotions IsNot Nothing Then
+            ' The legacy format stores the last index, including zero for a single entry.
+            Dim savedCount = CInt(parse(x)) + 1
+            For index = 0 To Math.Min(savedCount, mPotions.Count) - 1
+                Dim subParse As String() = parse(x + 1 + index).Split("~")
+                Dim potion = mPotions(index)
+                potion.setFName(subParse(0))
+                potion.hasBeenUsed = CBool(subParse(1))
+                If potion.hasBeenUsed Then potion.reveal()
             Next
         End If
         calcSum()
